@@ -6,6 +6,6 @@ class Program
 {
     public static void Main(string[] args)
     {
-        new DrawingProgram.DrawingProgram().Run();
+        new DrawingProgram.DrawingProgram().Start();
     }
 }

@@ -1,7 +1,7 @@
 using SDL3;
 
 
-namespace PenTest;
+namespace DrawingProgram;
 
 /**
 - TODO Functional Drawing onto a canvas surface 
@@ -25,7 +25,7 @@ public static class SDLWindowConfigurationHelper
         }
 
         //Creating Window
-        if (!SDL.CreateWindowAndRenderer("PenTest", window_width, window_height, 0, out var sdl_window, out var sdl_renderer))
+        if (!SDL.CreateWindowAndRenderer("DrawingProgram", window_width, window_height, 0, out var sdl_window, out var sdl_renderer))
         {
             SDL.LogError(SDL.LogCategory.System, "Window and renderer cannot be generated");
         }

@@ -1,5 +1,4 @@
-﻿using PenTest;
-using SDL3;
+﻿using SDL3;
 using static SDL3.SDL;
 
 class Program

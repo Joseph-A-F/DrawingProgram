@@ -14,48 +14,86 @@ class Canvas
 {
     private Vector2 frame_position = new Vector2(0, 0);
     private double frame_scale = 1.0f;
-    private nint surface_ptr;
-    private SDL.Surface surface;
     private nint texture_ptr;
-    private int width;
-    private int height;
+    private int canvas_width;
+    private int canvas_height;
 
     public Canvas(nint renderer, int width = 1400)
     {
-        this.width = width;
-        this.height = width;
+        this.canvas_width = width;
+        this.canvas_height = width;
 
-        surface_ptr = SDL.CreateSurface(width, width, SDL.PixelFormat.RGBA8888);
+        texture_ptr = SDL.CreateTexture(renderer, SDL.PixelFormat.RGBA8888, SDL.TextureAccess.Target, width, width);
 
-        if (surface_ptr == nint.Zero)
+        if (texture_ptr == nint.Zero)
         {
-            throw new InvalidOperationException($"Failed to create SDL surface: {SDL.GetError()}");
-        }
-
-        nint pixelFormatDetailsPtr = SDL.GetPixelFormatDetails(SDL.PixelFormat.RGBA8888);
-        if (pixelFormatDetailsPtr == nint.Zero)
-        {
-            throw new InvalidOperationException($"Failed to get pixel format details: {SDL.GetError()}");
+            throw new InvalidOperationException($"Failed to create SDL texture: {SDL.GetError()}");
         }
 
         System.Console.WriteLine("Filling Canvas..");
 
-        SDL.FillSurfaceRect(surface_ptr, nint.Zero, SDL.MapRGBA(pixelFormatDetailsPtr, nint.Zero, 255, 255, 255, 255));
-        texture_ptr = SDL.CreateTextureFromSurface(renderer, surface_ptr);
+        SDL.SetRenderTarget(renderer, texture_ptr);
+        SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL.RenderClear(renderer);
+        SDL.SetRenderTarget(renderer, nint.Zero);
+    }
 
+    public Vector2 WindowToCanvas(Vector2 windowPos)
+    {
+        float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+        float canvasX = (windowPos.X - frame_position.X) / scale;
+        float canvasY = (windowPos.Y - frame_position.Y) / scale;
+        return new Vector2(canvasX, canvasY);
+    }
+
+    public void BakeStroke(nint renderer, List<Stroke.Point> points, Color color, float maxThickness)
+    {
+        if (points.Count < 2) return;
+
+        SDL.SetRenderTarget(renderer, texture_ptr);
+        SDL.SetRenderDrawColor(renderer, color.R, color.G, color.B, color.A);
+
+        for (int i = 0; i < points.Count - 1; i++)
+        {
+            var p1 = points[i];
+            var p2 = points[i + 1];
+
+            Vector2 cp1 = WindowToCanvas(p1.position);
+            Vector2 cp2 = WindowToCanvas(p2.position);
+
+            float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+            float thickness = (maxThickness * (float)p2.pressure) / scale;
+
+            System.Console.WriteLine($"thickness {thickness}");
+            if (thickness > 1.0f)
+            {
+                var rect = new SDL.FRect
+                {
+                    X = cp2.X - thickness / 2,
+                    Y = cp2.Y - thickness / 2,
+                    W = thickness,
+                    H = thickness
+                };
+                SDL.RenderFillRect(renderer, ref rect);
+            }
+        }
+
+        SDL.SetRenderTarget(renderer, nint.Zero);
     }
 
     public void FrameMove(float x, float y)
     {
+
+        // Apply Motion 
         System.Console.WriteLine("frame move" + x + " " + y);
-        frame_position += new Vector2((float)(frame_scale * x), (float)(frame_scale * y));
+        frame_position += new Vector2((float)(Math.Pow(Math.E, -1 * frame_scale) * x), (float)(Math.Pow(Math.E, -1 * frame_scale) * y));
     }
 
     public void FrameZoom(int integerY)
     {
-        double scale_fractor = -((float)integerY * 0.2);
-        System.Console.WriteLine(scale_fractor);
-        frame_scale += scale_fractor;
+        double scale_factor = -((float)integerY * 0.2);
+        System.Console.WriteLine(scale_factor);
+        frame_scale += scale_factor;
     }
 
     public void Draw(nint renderer)
@@ -75,7 +113,6 @@ class Canvas
     ~Canvas()
     {
         SDL.DestroyTexture(texture_ptr);
-        SDL.DestroySurface(surface_ptr);
     }
 
 }
@@ -89,6 +126,8 @@ class Stroke
         public double pressure;
     }
     private List<Point> points = new List<Point>();
+
+    public IReadOnlyList<Point> Points => points;
 
     public void Push(SDL.PenAxisEvent pAxis)
     {
@@ -108,27 +147,50 @@ class Stroke
 
 class Pen
 {
-
-    private Color color;
+    private Color color = Color.Black;
     private Stroke stroke = new Stroke();
-
+    private float maxThickness = 10.0f;
 
     public void Down(Canvas canvas, SDL.PenAxisEvent pAxis)
     {
-        System.Console.WriteLine(pAxis.X.ToString("0.##") + " " + pAxis.Y.ToString("0.##") + " Pen Pressure: " + pAxis.Value.ToString("0.##"));
         stroke.Push(pAxis);
     }
 
-    public void Up(Canvas canvas, SDL.PenAxisEvent pAxis)
+    public void Up(nint renderer, Canvas canvas, SDL.PenAxisEvent pAxis)
     {
+        stroke.Push(pAxis);
         var stroke_data = stroke.Pop();
-        // foreach (var point in stroke_data)
-        // {
-        //     System.Console.Write(point.pressure + " ");
-        // }
-
+        canvas.BakeStroke(renderer, stroke_data, color, maxThickness);
     }
 
+    public void Render(nint renderer)
+    {
+        var points = stroke.Points;
+        if (points.Count < 2) return;
+
+        SDL.SetRenderDrawColor(renderer, color.R, color.G, color.B, color.A);
+
+        for (int i = 0; i < points.Count - 1; i++)
+        {
+            var p1 = points[i];
+            var p2 = points[i + 1];
+
+            SDL.RenderLine(renderer, p1.position.X, p1.position.Y, p2.position.X, p2.position.Y);
+
+            float thickness = maxThickness * (float)p2.pressure;
+            if (thickness > 1.0f)
+            {
+                var rect = new SDL.FRect
+                {
+                    X = p2.position.X - thickness / 2,
+                    Y = p2.position.Y - thickness / 2,
+                    W = thickness,
+                    H = thickness
+                };
+                SDL.RenderFillRect(renderer, ref rect);
+            }
+        }
+    }
 }
 
 
@@ -182,11 +244,16 @@ class DrawingProgram
             {
                 running = false;
             }
+            if (type == (uint)SDL.EventType.Terminating)
+            {
+                SDLWindowConfigurationHelper.SaveWindowConfiguration(window);
+                running = false;
+            }
 
             // Pen Up
             if (type == (uint)SDL.EventType.PenUp)
             {
-                this.pen.Up(canvas, sdl_event.PAxis);
+                this.pen.Up(renderer, canvas, sdl_event.PAxis);
             }
 
             // Pen Pressure 
@@ -200,8 +267,6 @@ class DrawingProgram
             if (type == (uint)SDL.EventType.MouseWheel)
             {
                 this.canvas.FrameZoom(sdl_event.Wheel.IntegerY);
-
-
                 SDL.GetMouseState(out float mouse_x, out float mouse_y);
                 SDL.GetWindowSize(window, out var window_width, out var window_height);
                 float x = window_width / 2 - mouse_x;
@@ -209,12 +274,21 @@ class DrawingProgram
                 System.Console.WriteLine($"{x} {y}");
                 this.canvas.FrameMove(x / 30, y / 30);
             }
+
+            // Middle mouse hold to drag           
+            if (type == (uint)SDL.EventType.MouseMotion && (SDL.GetMouseState(out _, out _) & SDL.MouseButtonFlags.Middle) != 0)
+            {
+                System.Console.WriteLine("Drag");
+                this.canvas.FrameMove(sdl_event.Motion.XRel, sdl_event.Motion.YRel);
+            }
+
         }
 
         SDL.SetRenderDrawColor(renderer, 255 / 2, 255 / 2, 255 / 2, 255);
         SDL.RenderClear(renderer);
         {
             canvas.Draw(renderer);
+            pen.Render(renderer);
         }
         SDL.RenderPresent(renderer);
     }

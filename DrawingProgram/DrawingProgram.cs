@@ -58,23 +58,38 @@ class Canvas
             var p1 = points[i];
             var p2 = points[i + 1];
 
-            Vector2 cp1 = WindowToCanvas(p1.position);
-            Vector2 cp2 = WindowToCanvas(p2.position);
+            Vector2 curve_point_1 = WindowToCanvas(p1.position);
+            Vector2 curve_point_2 = WindowToCanvas(p2.position);
 
             float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
-            float thickness = (maxThickness * (float)p2.pressure) / scale;
 
-            System.Console.WriteLine($"thickness {thickness}");
-            if (thickness > 1.0f)
+            float thickness1 = (maxThickness * (float)p1.pressure) / scale;
+            float thickness2 = (maxThickness * (float)p2.pressure) / scale;
+
+            float delta_x = curve_point_2.X - curve_point_1.X;
+            float delta_y = curve_point_2.Y - curve_point_1.Y;
+            float distance = (float)Math.Sqrt(delta_x * delta_x + delta_y * delta_y);
+
+            int steps = Math.Max(1, (int)(distance * 2)); // Draw every half pixel for a very solid line
+
+            for (int step = 0; step <= steps; step++)
             {
-                var rect = new SDL.FRect
+                float time = (float)step / steps;
+                float currentX = curve_point_1.X + delta_x * time;
+                float currentY = curve_point_1.Y + delta_y * time;
+                float currentThickness = thickness1 + (thickness2 - thickness1) * time;
+
+                if (currentThickness > 1.0f)
                 {
-                    X = cp2.X - thickness / 2,
-                    Y = cp2.Y - thickness / 2,
-                    W = thickness,
-                    H = thickness
-                };
-                SDL.RenderFillRect(renderer, ref rect);
+                    var rect = new SDL.FRect
+                    {
+                        X = currentX - currentThickness / 2,
+                        Y = currentY - currentThickness / 2,
+                        W = currentThickness,
+                        H = currentThickness
+                    };
+                    SDL.RenderFillRect(renderer, ref rect);
+                }
             }
         }
 

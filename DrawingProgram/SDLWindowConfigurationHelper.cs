@@ -44,7 +44,7 @@ public static class SDLWindowConfigurationHelper
                 if (value != null && value.Length > 0)
                 {
                     int element = int.Parse(value);
-                    ints[values_str.IndexOf(value)] = element;
+                    ints[Array.IndexOf(values_str,value)] = element;
                 }
             }
             SDL.SetWindowPosition(window, ints[0], ints[1]);

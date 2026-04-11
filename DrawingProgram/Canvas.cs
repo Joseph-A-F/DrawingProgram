@@ -60,6 +60,11 @@ class Canvas
         frame_position += new Vector2(x1, y1);
     }
 
+    public void Recenter()
+    {
+        frame_position = new Vector2(0, 0);
+    }
+
     public void FrameZoom(int integerY)
     {
         double scale_factor = -((float)integerY * 0.2);
@@ -73,27 +78,6 @@ class Canvas
         FrameZoom(amount);
         Vector2 newWindowPos = CanvasToWindowPosition(canvasPos);
         frame_position += (mousePos - newWindowPos);
-    }
-
-    public void Render(nint renderer)
-    {
-        foreach (var chunk_key in chunks)
-        {
-            var chunk_position = chunk_key.Key;
-            var chunk = chunk_key.Value;
-
-            SDL.SetRenderTarget(renderer, nint.Zero);
-            SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
-            float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
-            SDL.RenderTexture(renderer, chunk.texture_ptr, 0, new SDL.FRect
-            {
-                X = this.CanvasToWindowPosition(chunk_position).X,
-                Y = this.CanvasToWindowPosition(chunk_position).Y,
-                W = Chunk.CHUNK_SIZE * scale,
-                H = Chunk.CHUNK_SIZE * scale
-            });
-
-        }
     }
 
     public void Paste(
@@ -193,6 +177,40 @@ class Canvas
         }
 
     }
+
+    public void Render(nint renderer)
+    {
+        foreach (var chunk_key in chunks)
+        {
+            var chunk_position = chunk_key.Key;
+            var chunk = chunk_key.Value;
+
+            SDL.SetRenderTarget(renderer, nint.Zero);
+            SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+            SDL.RenderTexture(renderer, chunk.texture_ptr, 0, new SDL.FRect
+            {
+                X = this.CanvasToWindowPosition(chunk_position).X,
+                Y = this.CanvasToWindowPosition(chunk_position).Y,
+                W = Chunk.CHUNK_SIZE * scale,
+                H = Chunk.CHUNK_SIZE * scale
+            });
+
+        }
+    }
+
+    /**
+    Renders a grid guide for per pixel drawing
+    */
+    public void RenderPixelGrid(nint renderer){
+        
+    }
+
+    public void ResetZoom()
+    {
+        frame_scale = 1.0f;
+    }
+
     ~Canvas()
     {
         // SDL.DestroyTexture(texture_ptr);

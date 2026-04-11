@@ -19,34 +19,6 @@ leaves
 */
 
 
-/**
-I want to refactor the Canvas Class as preparation for creating a Project Class in the future that holds multiple Canvas layers.
-
-Step: refactor Canvas so that it's made up of a grid of Chunk classes in a dictionary with the key being position 
-the chunk class would be in charge of drawing itself and holding the texture for SDL drawing
-The role of Canvas would change to holding these chunks and saving and loading the project file
-
-Step: Refactor pen.RenderStroke so that it first draws to a temperary texture first created in the function, 
-then it sends the temp texture and where it should go to the Canvas via a function Canvas.Paste() 
-
-Step: Canvas.Paste()
-Gets the temporary texture and the position where it should be pasted. 
-Determine the Chunks that overlap the texture's area and initialize the chunks if they don't exist 
-for each chunk: draw the temp stroke to them 
-
-Step: For now, Give Pen an Eraser mode that changes the color to a secondary color member which is alpha 0
-mode should toggle with the keybind B 
-
-Step: 
-Canvas Saving and loading should be organized like this: 
-
-the project file should be a folder, the folder contains the one layer folder that has a json file with the position information for each chunk and the png images that make up each chunk layer 
-
-Never use cli commands by yourself 
-
-*/
-
-
 class DrawingProgram
 {
     private static bool running = true;
@@ -79,30 +51,44 @@ class DrawingProgram
     {
         while (SDL.PollEvent(out var sdl_event))
         {
-
             uint type = sdl_event.Type;
+
             if (type == (uint)SDL.EventType.Quit)
             {
                 running = false;
             }
+            
             if (type == (uint)SDL.EventType.Terminating)
             {
                 SDLWindowConfigurationHelper.SaveWindowConfiguration(window);
                 running = false;
             }
 
+            // Pen Pressure or Pen Down
+            SDL.PenAxis axis = sdl_event.PAxis.Axis;
+            
+            bool pen_pressure = type == (uint)SDL.EventType.PenAxis
+                && axis == SDL.PenAxis.Pressure;
+            
+            bool pen_down = type == (uint)SDL.EventType.PenDown || type == (uint)SDL.EventType.MouseButtonDown;
+            bool pen_up = type == (uint)SDL.EventType.PenUp || type == (uint)SDL.EventType.MouseButtonUp;
+
             // Pen Up
-            if (type == (uint)SDL.EventType.PenUp || type == (uint)SDL.EventType.MouseButtonUp)
+            if (pen_up)
             {
                 this.pen.Up(renderer, canvas, sdl_event.PAxis);
             }
-            // Pen Pressure or Pen Down
-            SDL.PenAxis axis = sdl_event.PAxis.Axis;
-            if (type == (uint)SDL.EventType.PenAxis
-                && axis == SDL.PenAxis.Pressure
-                || type == (uint)SDL.EventType.PenDown)
+            
+
+            if (pen_pressure || pen_down)
             {
                 this.pen.Down(canvas, sdl_event.PAxis);
+            }
+
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.R)
+            {
+                this.canvas.Recenter();
+                this.canvas.ResetZoom();
             }
 
             // Mouse Wheel Zoom

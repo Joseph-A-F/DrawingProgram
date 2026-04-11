@@ -21,8 +21,6 @@ class Chunk
             throw new InvalidOperationException($"Failed to create SDL texture: {SDL.GetError()}");
         }
 
-
-        System.Console.WriteLine("Filling Chunk..");
         SDL.SetRenderTarget(renderer, texture_ptr);
         SDL.SetRenderDrawColor(renderer, 0, 0, 0, 0);
         SDL.RenderClear(renderer);

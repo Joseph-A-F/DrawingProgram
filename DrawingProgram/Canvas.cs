@@ -23,14 +23,20 @@ class Canvas
 
     public Vector2 WindowToCanvasPosition(Vector2 position_from_window)
     {
-        float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+        float scale = (float)CameraScale();
         float canvas_x = (position_from_window.X - frame_position.X) / scale;
         float canvas_y = (position_from_window.Y - frame_position.Y) / scale;
         return new Vector2(canvas_x, canvas_y);
     }
+
+    private double CameraScale()
+    {
+        return Math.Pow(Math.E, -1 * frame_scale);
+    }
+
     public Vector2 CanvasToWindowPosition(Vector2 position_from_canvas)
     {
-        float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+        float scale = (float)CameraScale();
         float window_x = position_from_canvas.X * scale + frame_position.X;
         float window_y = position_from_canvas.Y * scale + frame_position.Y;
         return new Vector2(window_x, window_y);
@@ -47,10 +53,11 @@ class Canvas
 
     public void FrameMove(float x, float y)
     {
-
         // Apply Motion 
         System.Console.WriteLine("frame move" + x + " " + y);
-        frame_position += new Vector2((float)(Math.Pow(Math.E, -1 * frame_scale) * x), (float)(Math.Pow(Math.E, -1 * frame_scale) * y));
+        float x1 = (float)(CameraScale() * x);
+        float y1 = (float)(CameraScale() * y);
+        frame_position += new Vector2(x1, y1);
     }
 
     public void FrameZoom(int integerY)
@@ -60,7 +67,15 @@ class Canvas
         frame_scale += scale_factor;
     }
 
-    public void Draw(nint renderer)
+    public void FrameZoom(int amount, Vector2 mousePos)
+    {
+        Vector2 canvasPos = WindowToCanvasPosition(mousePos);
+        FrameZoom(amount);
+        Vector2 newWindowPos = CanvasToWindowPosition(canvasPos);
+        frame_position += (mousePos - newWindowPos);
+    }
+
+    public void Render(nint renderer)
     {
         foreach (var chunk_key in chunks)
         {
@@ -69,12 +84,13 @@ class Canvas
 
             SDL.SetRenderTarget(renderer, nint.Zero);
             SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
             SDL.RenderTexture(renderer, chunk.texture_ptr, 0, new SDL.FRect
             {
                 X = this.CanvasToWindowPosition(chunk_position).X,
                 Y = this.CanvasToWindowPosition(chunk_position).Y,
-                W = (float)(Chunk.CHUNK_SIZE / frame_scale),
-                H = (float)(Chunk.CHUNK_SIZE / frame_scale)
+                W = Chunk.CHUNK_SIZE * scale,
+                H = Chunk.CHUNK_SIZE * scale
             });
 
         }
@@ -86,40 +102,97 @@ class Canvas
         Vector2 stroke_texture_position,
         Vector2 stroke_texture_dimensions)
     {
-        //Check every chunk in the area stroke texture would be positioned in and put them on a queue,
-        //initialize the chunks that do not exist
+        Vector2 win_min = stroke_texture_position;
+        Vector2 win_max = stroke_texture_position + stroke_texture_dimensions;
 
-        for (int i = 0; i < stroke_texture_dimensions.Y; i += Chunk.CHUNK_SIZE)
+        Vector2 canvas_min = WindowToCanvasPosition(win_min);
+        Vector2 canvas_max = WindowToCanvasPosition(win_max);
+
+        float min_chunk_x = (float)Math.Floor(canvas_min.X / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+        float min_chunk_y = (float)Math.Floor(canvas_min.Y / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+        float max_chunk_x = (float)Math.Floor(canvas_max.X / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+        float max_chunk_y = (float)Math.Floor(canvas_max.Y / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+
+        float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+
+        for (float cx = min_chunk_x; cx <= max_chunk_x; cx += Chunk.CHUNK_SIZE)
         {
-            for (int j = 0; j < stroke_texture_dimensions.X; j += Chunk.CHUNK_SIZE)
+            for (float cy = min_chunk_y; cy <= max_chunk_y; cy += Chunk.CHUNK_SIZE)
             {
-                var x = stroke_texture_position.X + j;
-                var y = stroke_texture_position.Y + i;
+                var chunk_pos = new Vector2(cx, cy);
 
-                var position = this.WindowToCanvasPosition(new Vector2(x, y));
-
-                position.X %= (float)Math.Floor(position.X / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
-                position.Y %= (float)Math.Floor(position.Y / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
-
-                if (chunks.TryGetValue(position, out var _) == false)
+                if (!chunks.ContainsKey(chunk_pos))
                 {
-                    var new_chunk = new Chunk(renderer);
-                    chunks[position] = new_chunk;
+                    chunks[chunk_pos] = new Chunk(renderer);
                 }
-                Chunk chunk = chunks[position];
+                Chunk chunk = chunks[chunk_pos];
+
                 SDL.SetRenderTarget(renderer, chunk.texture_ptr);
+                SDL.SetTextureBlendMode(stroke_texture, SDL.BlendMode.Blend);
+
+                float dst_x = canvas_min.X - cx;
+                float dst_y = canvas_min.Y - cy;
+                float dst_w = stroke_texture_dimensions.X / scale;
+                float dst_h = stroke_texture_dimensions.Y / scale;
+
                 SDL.RenderTexture(renderer, stroke_texture, nint.Zero, new SDL.FRect
                 {
-                    X = position.X - stroke_texture_position.X + j,
-                    Y = position.Y - stroke_texture_position.Y + i,
-                    W = Chunk.CHUNK_SIZE * (float)frame_scale,
-                    H = Chunk.CHUNK_SIZE * (float)frame_scale
+                    X = dst_x,
+                    Y = dst_y,
+                    W = dst_w,
+                    H = dst_h
                 });
+
                 SDL.SetRenderTarget(renderer, nint.Zero);
             }
         }
     }
 
+    /**
+    Renders a grid like overlay showing the chunk grid of chunks in gray, and initialized chunks outlined in black or white
+    */
+    public void RenderChunkGrid(nint renderer)
+    {
+
+        SDL.GetWindowSize(SDL.GetRenderWindow(renderer), out int w, out int h);
+        float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
+        float scaled_chunk_size = Chunk.CHUNK_SIZE * scale;
+
+        Vector2 topLeft = WindowToCanvasPosition(new Vector2(0, 0));
+        Vector2 bottomRight = WindowToCanvasPosition(new Vector2(w, h));
+
+        float startX = (float)Math.Floor(topLeft.X / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+        float startY = (float)Math.Floor(topLeft.Y / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
+
+        for (float x = startX; x <= bottomRight.X; x += Chunk.CHUNK_SIZE)
+        {
+            for (float y = startY; y <= bottomRight.Y; y += Chunk.CHUNK_SIZE)
+            {
+                Vector2 chunkPos = new Vector2(x, y);
+                Vector2 winPos = CanvasToWindowPosition(chunkPos);
+
+                SDL.FRect rect = new SDL.FRect
+                {
+                    X = winPos.X,
+                    Y = winPos.Y,
+                    W = scaled_chunk_size,
+                    H = scaled_chunk_size
+                };
+
+                if (chunks.ContainsKey(chunkPos))
+                {
+                    SDL.SetRenderDrawColor(renderer, 0, 0, 0, 255);
+                }
+                else
+                {
+                    SDL.SetRenderDrawColor(renderer, 150, 150, 150, 100);
+                }
+
+                SDL.RenderRect(renderer, ref rect);
+            }
+        }
+
+    }
     ~Canvas()
     {
         // SDL.DestroyTexture(texture_ptr);

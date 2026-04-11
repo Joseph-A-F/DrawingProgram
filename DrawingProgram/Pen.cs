@@ -9,10 +9,12 @@ class Pen
 {
     private Color color = Color.Black;
     private Stroke stroke = new Stroke();
-    private float max_thickness = 10.0f;
+    private float max_thickness = 40.0f;
+    private bool down = false;
 
     public void Down(Canvas canvas, SDL.PenAxisEvent pAxis)
     {
+        this.down = true;
         stroke.Push(pAxis);
     }
 
@@ -28,45 +30,22 @@ class Pen
         if (points.Count < 2) return;
 
         //Creating boundary of the stroke for creating the texture 
-        Vector2 position_1 = points[0].position;
-
-        Vector2 window_box_point_1 = new Vector2(position_1.X, position_1.Y);
-        Vector2 window_box_point_2 = new Vector2(position_1.X, position_1.Y);
-        Vector2 texture_start = new Vector2(position_1.X, position_1.Y);
-        {
-            if (texture_start.X > window_box_point_2.X
-                && texture_start.Y > window_box_point_2.Y)
-            {
-                texture_start = new Vector2(window_box_point_2.X, window_box_point_2.Y);
-            }
-
-        }
+        Vector2 min_bounds = new Vector2(points[0].position.X, points[0].position.Y);
+        Vector2 max_bounds = new Vector2(points[0].position.X, points[0].position.Y);
 
         foreach (var point in points)
         {
-            if (point.position.X < window_box_point_1.X)
-            {
-                window_box_point_1.X = point.position.X - max_thickness;
-            }
-            if (point.position.Y < window_box_point_1.Y)
-            {
-                window_box_point_1.Y = point.position.Y - max_thickness;
-            }
-            if (point.position.X > window_box_point_2.X)
-            {
-                window_box_point_2.X = point.position.X + max_thickness;
-            }
-            if (point.position.Y > window_box_point_2.Y)
-            {
-                window_box_point_2.Y = point.position.Y + max_thickness;
-            }
+            min_bounds.X = Math.Min(min_bounds.X, point.position.X - max_thickness);
+            min_bounds.Y = Math.Min(min_bounds.Y, point.position.Y - max_thickness);
+            max_bounds.X = Math.Max(max_bounds.X, point.position.X + max_thickness);
+            max_bounds.Y = Math.Max(max_bounds.Y, point.position.Y + max_thickness);
         }
 
-        //reference
-        Vector2 stroke_dimensions = window_box_point_2 - window_box_point_1;
+        Vector2 stroke_dimensions = max_bounds - min_bounds;
+        Vector2 texture_start = min_bounds;
 
-        int window_width = (int)stroke_dimensions.X;
-        int window_height = (int)stroke_dimensions.Y;
+        int window_width = (int)Math.Ceiling(stroke_dimensions.X);
+        int window_height = (int)Math.Ceiling(stroke_dimensions.Y);
 
         var stroke_texture = SDL.CreateTexture(renderer,
                                                SDL.PixelFormat.RGBA8888,
@@ -74,8 +53,11 @@ class Pen
                                                window_width,
                                                window_height);
 
-
         SDL.SetRenderTarget(renderer, stroke_texture);
+        SDL.SetTextureBlendMode(stroke_texture, SDL.BlendMode.Blend);
+        SDL.SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL.RenderClear(renderer);
+
         SDL.SetRenderDrawColor(renderer, color.R, color.G, color.B, color.A);
 
         for (int i = 0; i < points.Count - 1; i++)
@@ -86,12 +68,8 @@ class Pen
             var point_1_position = points[i].position;
             var point_2_position = points[i + 1].position;
 
-
-
-            float scale = (float)Math.Pow(Math.E, -1 * canvas.FrameScale);
-
-            float thickness_1 = (max_thickness * (float)p1.pressure) / scale;
-            float thickness_2 = (max_thickness * (float)p2.pressure) / scale;
+            float thickness_1 = max_thickness * (float)p1.pressure;
+            float thickness_2 = max_thickness * (float)p2.pressure;
 
             float delta_x = point_2_position.X - point_1_position.X;
             float delta_y = point_2_position.Y - point_1_position.Y;
@@ -110,8 +88,8 @@ class Pen
                 {
                     var rect = new SDL.FRect
                     {
-                        X = texture_start.X - current_x - current_thickness / 2,
-                        Y = texture_start.X - current_y - current_thickness / 2,
+                        X = current_x - texture_start.X - current_thickness / 2,
+                        Y = current_y - texture_start.Y - current_thickness / 2,
                         W = current_thickness,
                         H = current_thickness
                     };
@@ -127,6 +105,7 @@ class Pen
             stroke_dimensions
         );
         SDL.DestroyTexture(stroke_texture);
+        this.down = false;
     }
 
     public void Render(nint renderer)
@@ -156,5 +135,11 @@ class Pen
                 SDL.RenderFillRect(renderer, ref rect);
             }
         }
+
+    }
+
+    public bool IsDown()
+    {
+        return down;
     }
 }

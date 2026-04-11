@@ -5,7 +5,7 @@ namespace DrawingProgram;
 class Chunk
 {
     public nint texture_ptr;
-    public const int CHUNK_SIZE = 200;
+    public const int CHUNK_SIZE = 800;
 
     public Chunk(nint renderer)
     {

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Numerics;
 
 using SDL3;
 
@@ -27,8 +28,8 @@ The role of Canvas would change to holding these chunks and saving and loading t
 
 Step: Refactor pen.RenderStroke so that it first draws to a temperary texture first created in the function, 
 then it sends the temp texture and where it should go to the Canvas via a function Canvas.Paste() 
-Step: Canvas.Paste()
 
+Step: Canvas.Paste()
 Gets the temporary texture and the position where it should be pasted. 
 Determine the Chunks that overlap the texture's area and initialize the chunks if they don't exist 
 for each chunk: draw the temp stroke to them 
@@ -41,7 +42,7 @@ Canvas Saving and loading should be organized like this:
 
 the project file should be a folder, the folder contains the one layer folder that has a json file with the position information for each chunk and the png images that make up each chunk layer 
 
-
+Never use cli commands by yourself 
 
 */
 
@@ -91,28 +92,24 @@ class DrawingProgram
             }
 
             // Pen Up
-            if (type == (uint)SDL.EventType.PenUp)
+            if (type == (uint)SDL.EventType.PenUp || type == (uint)SDL.EventType.MouseButtonUp)
             {
                 this.pen.Up(renderer, canvas, sdl_event.PAxis);
             }
-
-            // Pen Pressure 
+            // Pen Pressure or Pen Down
             SDL.PenAxis axis = sdl_event.PAxis.Axis;
-            if (type == (uint)SDL.EventType.PenAxis && axis == SDL.PenAxis.Pressure)
+            if (type == (uint)SDL.EventType.PenAxis
+                && axis == SDL.PenAxis.Pressure
+                || type == (uint)SDL.EventType.PenDown)
             {
                 this.pen.Down(canvas, sdl_event.PAxis);
             }
 
-
+            // Mouse Wheel Zoom
             if (type == (uint)SDL.EventType.MouseWheel)
             {
-                this.canvas.FrameZoom(sdl_event.Wheel.IntegerY);
                 SDL.GetMouseState(out float mouse_x, out float mouse_y);
-                SDL.GetWindowSize(window, out var window_width, out var window_height);
-                float x = window_width / 2 - mouse_x;
-                float y = window_height / 2 - mouse_y;
-                System.Console.WriteLine($"{x} {y}");
-                this.canvas.FrameMove(x / 30, y / 30);
+                this.canvas.FrameZoom(sdl_event.Wheel.IntegerY, new Vector2(mouse_x, mouse_y));
             }
 
             // Middle mouse hold to drag           
@@ -122,41 +119,22 @@ class DrawingProgram
                 this.canvas.FrameMove(sdl_event.Motion.XRel, sdl_event.Motion.YRel);
             }
 
-            // Mouse drawing simulation (Full pressure)
-            if (type == (uint)SDL.EventType.MouseButtonDown && sdl_event.Button.Button == (byte)SDL.MouseButtonFlags.Left && sdl_event.PAxis.Value == 0)
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Left)
             {
-                var pAxis = new SDL.PenAxisEvent
-                {
-                    X = sdl_event.Button.X,
-                    Y = sdl_event.Button.Y,
-                    Value = 1.0f,
-                    Axis = SDL.PenAxis.Pressure
-                };
-                this.pen.Down(canvas, pAxis);
+                canvas.FrameMove(100, 0);
+            }
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Right)
+            {
+                canvas.FrameMove(-100, 0);
+            }
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Down)
+            {
+                canvas.FrameMove(0, -100);
             }
 
-            if (type == (uint)SDL.EventType.MouseMotion && (SDL.GetMouseState(out _, out _) & SDL.MouseButtonFlags.Left) != 0 && sdl_event.PAxis.PenState != SDL.PenInputFlags.Down)
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Up)
             {
-                var pAxis = new SDL.PenAxisEvent
-                {
-                    X = sdl_event.Motion.X,
-                    Y = sdl_event.Motion.Y,
-                    Value = 1.0f,
-                    Axis = SDL.PenAxis.Pressure
-                };
-                this.pen.Down(canvas, pAxis);
-            }
-
-            if (type == (uint)SDL.EventType.MouseButtonUp && sdl_event.Button.Button == (byte)SDL.MouseButtonFlags.Left)
-            {
-                var pAxis = new SDL.PenAxisEvent
-                {
-                    X = sdl_event.Button.X,
-                    Y = sdl_event.Button.Y,
-                    Value = 1.0f,
-                    Axis = SDL.PenAxis.Pressure
-                };
-                this.pen.Up(renderer, canvas, pAxis);
+                canvas.FrameMove(0, 100);
             }
 
 
@@ -165,7 +143,11 @@ class DrawingProgram
         SDL.SetRenderDrawColor(renderer, 255 / 2, 255 / 2, 255 / 2, 255);
         SDL.RenderClear(renderer);
         {
-            canvas.Draw(renderer);
+            canvas.Render(renderer);
+            if (pen.IsDown())
+            {
+                canvas.RenderChunkGrid(renderer);
+            }
             pen.Render(renderer);
         }
         SDL.RenderPresent(renderer);

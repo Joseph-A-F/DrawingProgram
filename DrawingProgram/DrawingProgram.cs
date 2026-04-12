@@ -18,6 +18,25 @@ leaves
 
 */
 
+/**
+Split each step into their own edits and commits
+
+Step 0: 
+Create steps for me to delete the obj and bin folders of the project from the github repository 
+
+Step 1: 
+Reimplement Helper Functions for Window saving and loading and make them use JSON 
+
+Step 2: 
+Setup for Canvas Saving pattern 
+
+ - Project is a folder 
+  - Each canvaslayer is it's own folder 
+  - Each canvaslayer folder contains a json file with chunk data, and the chunk textures saved as png files 
+
+Create an initial system for saving and loading canvases. the current DrawingProgram would just load a canvas defined in the code for the path. 
+*/
+
 
 class DrawingProgram
 {
@@ -25,8 +44,7 @@ class DrawingProgram
     private nint window;
     private nint renderer;
 
-
-    private Canvas canvas;
+    private CanvasLayer canvas;
     private Pen pen;
 
 
@@ -37,7 +55,7 @@ class DrawingProgram
         this.window = window;
         this.renderer = renderer;
 
-        this.canvas = new Canvas(renderer, 1400);
+        this.canvas = new CanvasLayer(renderer, 1400);
         this.pen = new Pen();
 
         while (running)

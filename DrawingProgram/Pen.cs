@@ -12,20 +12,20 @@ class Pen
     private float max_thickness = 40.0f;
     private bool down = false;
 
-    public void Down(Canvas canvas, SDL.PenAxisEvent pAxis)
+    public void Down(CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
         this.down = true;
         stroke.Push(pAxis);
     }
 
-    public void Up(nint renderer, Canvas canvas, SDL.PenAxisEvent pAxis)
+    public void Up(nint renderer, CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
         stroke.Push(pAxis);
         var stroke_data = stroke.Pop();
         RenderStroke(renderer, canvas, stroke_data);
     }
 
-    public void RenderStroke(nint renderer, Canvas canvas, List<Stroke.Point> points)
+    public void RenderStroke(nint renderer, CanvasLayer canvas, List<Stroke.Point> points)
     {
         if (points.Count < 2) return;
 
@@ -98,7 +98,7 @@ class Pen
             }
         }
         SDL.SetRenderTarget(renderer, nint.Zero);
-        canvas.Paste(
+        canvas.PasteTexture(
             renderer,
             stroke_texture,
             texture_start,

@@ -5,7 +5,7 @@ using SDL3;
 namespace DrawingProgram;
 
 // Should make it white by default for now 
-class Canvas
+class CanvasLayer
 {
     private Vector2 frame_position = new Vector2(0, 0);
     private double frame_scale = 1.0f;
@@ -16,7 +16,7 @@ class Canvas
     // public nint TexturePtr => texture_ptr;
     public double FrameScale => frame_scale;
 
-    public Canvas(nint renderer, int width = 1400)
+    public CanvasLayer(nint renderer, int width = 1400)
     {
 
     }
@@ -65,6 +65,11 @@ class Canvas
         frame_position = new Vector2(0, 0);
     }
 
+    public void ResetZoom()
+    {
+        frame_scale = 1.0f;
+    }
+
     public void FrameZoom(int integerY)
     {
         double scale_factor = -((float)integerY * 0.2);
@@ -80,7 +85,7 @@ class Canvas
         frame_position += (mousePos - newWindowPos);
     }
 
-    public void Paste(
+    public void PasteTexture(
         nint renderer,
         nint stroke_texture,
         Vector2 stroke_texture_position,
@@ -130,6 +135,13 @@ class Canvas
                 SDL.SetRenderTarget(renderer, nint.Zero);
             }
         }
+    }
+
+    /**
+    Renders a grid guide for per pixel drawing
+    */
+    public void RenderPixelGrid(nint renderer){
+        throw new NotImplementedException();
     }
 
     /**
@@ -199,19 +211,8 @@ class Canvas
         }
     }
 
-    /**
-    Renders a grid guide for per pixel drawing
-    */
-    public void RenderPixelGrid(nint renderer){
-        
-    }
 
-    public void ResetZoom()
-    {
-        frame_scale = 1.0f;
-    }
-
-    ~Canvas()
+    ~CanvasLayer()
     {
         // SDL.DestroyTexture(texture_ptr);
     }

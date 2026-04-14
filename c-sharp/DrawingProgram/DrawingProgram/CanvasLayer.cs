@@ -9,11 +9,12 @@ class CanvasLayer
 {
     private Vector2 frame_position = new Vector2(0, 0);
     private double frame_scale = 1.0f;
-    // private nint texture_ptr;
-
+    
     private Dictionary<Vector2, Chunk> chunks = new Dictionary<Vector2, Chunk>();
 
-    // public nint TexturePtr => texture_ptr;
+    public string ProjectFolder { get; set; } = "default_project";
+    public string LayerName { get; set; } = "layer1";
+
     public double FrameScale => frame_scale;
 
     public CanvasLayer(nint renderer, int width = 1400)
@@ -211,6 +212,79 @@ class CanvasLayer
         }
     }
 
+
+    public void Save(nint renderer)
+    {
+        if (!Directory.Exists(ProjectFolder))
+        {
+            Directory.CreateDirectory(ProjectFolder);
+        }
+
+        string layerFolder = Path.Combine(ProjectFolder, LayerName);
+        if (!Directory.Exists(layerFolder))
+        {
+            Directory.CreateDirectory(layerFolder);
+        }
+
+        LayerMeta meta = new LayerMeta { Name = LayerName };
+
+        foreach (var entry in chunks)
+        {
+            Vector2 chunkPos = entry.Key;
+            Chunk chunk = entry.Value;
+
+            string fileName = $"chunk_{chunkPos.X}_{chunkPos.Y}.png";
+            string filePath = Path.Combine(layerFolder, fileName);
+            
+            chunk.Save(renderer, filePath);
+            
+            meta.Chunks.Add(new ChunkMeta 
+            { 
+                X = chunkPos.X, 
+                Y = chunkPos.Y, 
+                FileName = fileName 
+            });
+        }
+
+        string metaPath = Path.Combine(layerFolder, "layer_meta.json");
+        string json = System.Text.Json.JsonSerializer.Serialize(meta, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(metaPath, json);
+    }
+
+    public static CanvasLayer Load(nint renderer, string projectFolder, string layerName)
+    {
+        string layerFolder = Path.Combine(projectFolder, layerName);
+        string metaPath = Path.Combine(layerFolder, "layer_meta.json");
+
+        if (!File.Exists(metaPath))
+        {
+            throw new FileNotFoundException($"Layer metadata not found at {metaPath}");
+        }
+
+        string json = File.ReadAllText(metaPath);
+        LayerMeta? meta = System.Text.Json.JsonSerializer.Deserialize<LayerMeta>(json);
+
+        if (meta == null)
+        {
+            throw new InvalidOperationException($"Failed to deserialize layer metadata at {metaPath}");
+        }
+
+        CanvasLayer layer = new CanvasLayer(renderer);
+        layer.ProjectFolder = projectFolder;
+        layer.LayerName = layerName;
+
+        foreach (var chunkMeta in meta.Chunks)
+        {
+            string chunkPath = Path.Combine(layerFolder, chunkMeta.FileName);
+            if (File.Exists(chunkPath))
+            {
+                Vector2 pos = new Vector2(chunkMeta.X, chunkMeta.Y);
+                layer.chunks[pos] = Chunk.Load(renderer, chunkPath);
+            }
+        }
+
+        return layer;
+    }
 
     ~CanvasLayer()
     {

@@ -55,13 +55,41 @@ class DrawingProgram
         this.window = window;
         this.renderer = renderer;
 
-        this.canvas = new CanvasLayer(renderer, 1400);
+        // Try to load existing canvas, otherwise create new
+        string projectFolder = "default_project";
+        string layerName = "layer1";
+        string layerPath = Path.Combine(projectFolder, layerName);
+
+        if (Directory.Exists(layerPath) && File.Exists(Path.Combine(layerPath, "layer_meta.json")))
+        {
+            try
+            {
+                this.canvas = CanvasLayer.Load(renderer, projectFolder, layerName);
+                System.Console.WriteLine("Loaded existing canvas.");
+            }
+            catch (Exception ex)
+            {
+                System.Console.WriteLine($"Failed to load canvas: {ex.Message}. Creating new one.");
+                this.canvas = new CanvasLayer(renderer, 1400);
+            }
+        }
+        else
+        {
+            this.canvas = new CanvasLayer(renderer, 1400);
+            this.canvas.ProjectFolder = projectFolder;
+            this.canvas.LayerName = layerName;
+            System.Console.WriteLine("Created new canvas.");
+        }
+
         this.pen = new Pen();
 
         while (running)
         {
             Loop(renderer);
         }
+
+        // Save on normal exit
+        this.canvas.Save(renderer);
         SDLWindowConfigurationHelper.SaveWindowConfiguration(window);
     }
 
@@ -78,6 +106,7 @@ class DrawingProgram
             
             if (type == (uint)SDL.EventType.Terminating)
             {
+                this.canvas.Save(renderer);
                 SDLWindowConfigurationHelper.SaveWindowConfiguration(window);
                 running = false;
             }

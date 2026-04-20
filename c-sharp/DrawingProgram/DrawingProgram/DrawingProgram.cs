@@ -115,10 +115,14 @@ class DrawingProgram
             SDL.PenAxis axis = sdl_event.PAxis.Axis;
             
             bool pen_pressure = type == (uint)SDL.EventType.PenAxis
-                && axis == SDL.PenAxis.Pressure;
+                && axis == SDL.PenAxis.Pressure
+                && sdl_event.PAxis.Value > 0;
             
             bool pen_down = type == (uint)SDL.EventType.PenDown || type == (uint)SDL.EventType.MouseButtonDown;
+            
             bool pen_up = type == (uint)SDL.EventType.PenUp || type == (uint)SDL.EventType.MouseButtonUp;
+
+            bool pen_motion = type == (uint)SDL.EventType.PenMotion || type == (uint)SDL.EventType.MouseMotion;
 
             // Pen Up
             if (pen_up)
@@ -126,10 +130,18 @@ class DrawingProgram
                 this.pen.Up(renderer, canvas, sdl_event.PAxis);
             }
             
-
             if (pen_pressure || pen_down)
             {
                 this.pen.Down(canvas, sdl_event.PAxis);
+            }
+
+            if (pen_motion && pen.IsDown()){
+                SDL.PenAxisEvent pAxis = new SDL.PenAxisEvent();
+                
+                pAxis.X = sdl_event.Motion.X;
+                pAxis.Y = sdl_event.Motion.Y;
+                
+                this.pen.Down(canvas,pAxis);
             }
 
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.R)
@@ -169,9 +181,9 @@ class DrawingProgram
             {
                 canvas.FrameMove(0, 100);
             }
-
-
         }
+
+        Console.WriteLine("Pen is Down? " + pen.IsDown());
 
         SDL.SetRenderDrawColor(renderer, 255 / 2, 255 / 2, 255 / 2, 255);
         SDL.RenderClear(renderer);

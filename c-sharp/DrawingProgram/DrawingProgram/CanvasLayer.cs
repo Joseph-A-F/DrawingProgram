@@ -9,12 +9,10 @@ class CanvasLayer
 {
     private Vector2 frame_position = new Vector2(0, 0);
     private double frame_scale = 1.0f;
-    
-    private Dictionary<Vector2, Chunk> chunks = new Dictionary<Vector2, Chunk>();
 
+    private Dictionary<Vector2, Chunk> chunks = new Dictionary<Vector2, Chunk>();
     public string ProjectFolder { get; set; } = "default_project";
     public string LayerName { get; set; } = "layer1";
-
     public double FrameScale => frame_scale;
 
     public CanvasLayer(nint renderer, int width = 1400)
@@ -92,11 +90,13 @@ class CanvasLayer
         Vector2 stroke_texture_position,
         Vector2 stroke_texture_dimensions)
     {
+
         Vector2 win_min = stroke_texture_position;
         Vector2 win_max = stroke_texture_position + stroke_texture_dimensions;
 
         Vector2 canvas_min = WindowToCanvasPosition(win_min);
         Vector2 canvas_max = WindowToCanvasPosition(win_max);
+
 
         float min_chunk_x = (float)Math.Floor(canvas_min.X / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
         float min_chunk_y = (float)Math.Floor(canvas_min.Y / Chunk.CHUNK_SIZE) * Chunk.CHUNK_SIZE;
@@ -141,7 +141,8 @@ class CanvasLayer
     /**
     Renders a grid guide for per pixel drawing
     */
-    public void RenderPixelGrid(nint renderer){
+    public void RenderPixelGrid(nint renderer)
+    {
         throw new NotImplementedException();
     }
 
@@ -235,14 +236,14 @@ class CanvasLayer
 
             string fileName = $"chunk_{chunkPos.X}_{chunkPos.Y}.png";
             string filePath = Path.Combine(layerFolder, fileName);
-            
+
             chunk.Save(renderer, filePath);
-            
-            meta.Chunks.Add(new ChunkMeta 
-            { 
-                X = chunkPos.X, 
-                Y = chunkPos.Y, 
-                FileName = fileName 
+
+            meta.Chunks.Add(new ChunkMeta
+            {
+                X = chunkPos.X,
+                Y = chunkPos.Y,
+                FileName = fileName
             });
         }
 

@@ -3,8 +3,14 @@
     "tasks": [
         {
             "label": "watch",
-            "command": "dotnet watch --project DrawingProgram",
+            "command": "dotnet watch --project c-sharp/DrawingProgram",
             "type": "shell",
+        },
+        {
+            "label": "rust run",
+            "type": "shell",
+            "command": "cd rust/drawing-program && cargo run",
+            "problemMatcher": []
         }
     ]
 }

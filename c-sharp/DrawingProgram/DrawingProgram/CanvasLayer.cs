@@ -1,10 +1,10 @@
 using System.Numerics;
-
+using System.Runtime.InteropServices;
 using SDL3;
 
 namespace DrawingProgram;
 
-// Should make it white by default for now 
+// Should make it white by default for now
 class CanvasLayer
 {
     private Vector2 frame_position = new Vector2(0, 0);
@@ -14,6 +14,8 @@ class CanvasLayer
     public string ProjectFolder { get; set; } = "default_project";
     public string LayerName { get; set; } = "layer1";
     public double FrameScale => frame_scale;
+    private SDL.BlendMode eraser_blend_mode;
+    private bool eraser_blend_mode_initialized = false;
 
     public CanvasLayer(nint renderer, int width = 1400)
     {
@@ -52,7 +54,7 @@ class CanvasLayer
 
     public void FrameMove(float x, float y)
     {
-        // Apply Motion 
+        // Apply Motion
         System.Console.WriteLine("frame move" + x + " " + y);
         float x1 = (float)(CameraScale() * x);
         float y1 = (float)(CameraScale() * y);
@@ -84,12 +86,32 @@ class CanvasLayer
         frame_position += (mousePos - newWindowPos);
     }
 
+    private void InitializeEraserBlendMode()
+    {
+        if (eraser_blend_mode_initialized) return;
+
+        eraser_blend_mode = SDL.ComposeCustomBlendMode(
+            SDL.BlendFactor.Zero,
+            SDL.BlendFactor.OneMinusSrcAlpha,
+            SDL.BlendOperation.Add,
+            SDL.BlendFactor.Zero,
+            SDL.BlendFactor.OneMinusSrcAlpha,
+            SDL.BlendOperation.Add
+        );
+        eraser_blend_mode_initialized = true;
+    }
+
     public void PasteTexture(
         nint renderer,
         nint stroke_texture,
         Vector2 stroke_texture_position,
-        Vector2 stroke_texture_dimensions)
+        Vector2 stroke_texture_dimensions,
+        bool erase = false)
     {
+        if (erase)
+        {
+            InitializeEraserBlendMode();
+        }
 
         Vector2 win_min = stroke_texture_position;
         Vector2 win_max = stroke_texture_position + stroke_texture_dimensions;
@@ -118,7 +140,14 @@ class CanvasLayer
                 Chunk chunk = chunks[chunk_pos];
 
                 SDL.SetRenderTarget(renderer, chunk.texture_ptr);
-                SDL.SetTextureBlendMode(stroke_texture, SDL.BlendMode.Blend);
+                if (erase)
+                {
+                    SDL.SetTextureBlendMode(stroke_texture, eraser_blend_mode);
+                }
+                else
+                {
+                    SDL.SetTextureBlendMode(stroke_texture, SDL.BlendMode.Blend);
+                }
 
                 float dst_x = canvas_min.X - cx;
                 float dst_y = canvas_min.Y - cy;
@@ -238,7 +267,7 @@ class CanvasLayer
             string filePath = Path.Combine(layerFolder, fileName);
 
             chunk.Save(renderer, filePath);
-
+            Console.WriteLine($"Saving chunk: {filePath} -  {chunkPos.X} {chunkPos.Y}");
             meta.Chunks.Add(new ChunkMeta
             {
                 X = chunkPos.X,
@@ -246,6 +275,7 @@ class CanvasLayer
                 FileName = fileName
             });
         }
+
 
         string metaPath = Path.Combine(layerFolder, "layer_meta.json");
         string json = System.Text.Json.JsonSerializer.Serialize(meta, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
@@ -277,6 +307,7 @@ class CanvasLayer
         foreach (var chunkMeta in meta.Chunks)
         {
             string chunkPath = Path.Combine(layerFolder, chunkMeta.FileName);
+            Console.WriteLine($"Loading chunk: {chunkPath} - {chunkMeta.X} {chunkMeta.Y}");
             if (File.Exists(chunkPath))
             {
                 Vector2 pos = new Vector2(chunkMeta.X, chunkMeta.Y);

@@ -2,7 +2,7 @@ using SDL3;
 
 namespace DrawingProgram;
 
-class Chunk
+public class Chunk
 {
     public nint texture_ptr;
     public const int CHUNK_SIZE = 800;
@@ -14,8 +14,6 @@ class Chunk
                                         SDL.TextureAccess.Target,
                                         CHUNK_SIZE,
                                         CHUNK_SIZE);
-
-
         if (texture_ptr == nint.Zero)
         {
             throw new InvalidOperationException($"Failed to create SDL texture: {SDL.GetError()}");
@@ -35,16 +33,15 @@ class Chunk
         {
             throw new InvalidOperationException($"Failed to load chunk texture: {SDL.GetError()}");
         }
-
         // We need the texture to be a Target for drawing, but IMG_LoadTexture usually returns a Static texture.
         // So we create a new target texture and copy the loaded one onto it.
         Chunk chunk = new Chunk(renderer);
-        
+
         SDL.SetRenderTarget(renderer, chunk.texture_ptr);
         SDL.SetTextureBlendMode(texture, SDL.BlendMode.None);
         SDL.RenderTexture(renderer, texture, nint.Zero, nint.Zero);
         SDL.SetRenderTarget(renderer, nint.Zero);
-        
+
         SDL.DestroyTexture(texture);
         return chunk;
     }
@@ -55,7 +52,8 @@ class Chunk
         SDL.SetRenderTarget(renderer, texture_ptr);
 
         // SDL_RenderReadPixels in SDL3 returns an SDL_Surface pointer
-        nint surface = SDL.RenderReadPixels(renderer, new SDL.Rect{
+        nint surface = SDL.RenderReadPixels(renderer, new SDL.Rect
+        {
             X = 0,
             Y = 0,
             W = CHUNK_SIZE,

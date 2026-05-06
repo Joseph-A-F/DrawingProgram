@@ -11,6 +11,7 @@ class Pen
     private Stroke stroke = new Stroke();
     private float max_thickness = 40.0f;
     private bool down = false;
+    public bool IsEraser { get; set; } = false;
 
     public void Down(CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
@@ -29,9 +30,9 @@ class Pen
     {
         if (points.Count < 2) return;
 
-        //Creating boundary of the stroke for creating the texture 
-        Vector2 min_bounds = new Vector2(points[0].position.X, points[0].position.Y);
-        Vector2 max_bounds = new Vector2(points[0].position.X, points[0].position.Y);
+        //Creating boundary of the stroke for creating the texture
+        var min_bounds = new Vector2(points[0].position.X, points[0].position.Y);
+        var max_bounds = new Vector2(points[0].position.X, points[0].position.Y);
 
         foreach (var point in points)
         {
@@ -102,10 +103,16 @@ class Pen
             renderer,
             stroke_texture,
             texture_start,
-            stroke_dimensions
+            stroke_dimensions,
+            IsEraser
         );
         SDL.DestroyTexture(stroke_texture);
         this.down = false;
+    }
+
+    public bool IsDown()
+    {
+        return down;
     }
 
     public void Render(nint renderer)
@@ -138,8 +145,4 @@ class Pen
 
     }
 
-    public bool IsDown()
-    {
-        return down;
-    }
 }

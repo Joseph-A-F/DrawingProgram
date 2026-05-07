@@ -13,11 +13,12 @@ class Pen
     private bool down = false;
     public bool IsEraser { get; set; } = false;
 
-    public void Down(CanvasLayer canvas, SDL.PenAxisEvent pAxis)
+    public void Down(SDL.PenAxisEvent pAxis)
     {
         this.down = true;
         stroke.Push(pAxis);
     }
+
 
     public void Up(nint renderer, CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
@@ -31,8 +32,8 @@ class Pen
         if (points.Count < 2) return;
 
         //Creating boundary of the stroke for creating the texture
-        var min_bounds = new Vector2(points[0].position.X, points[0].position.Y);
-        var max_bounds = new Vector2(points[0].position.X, points[0].position.Y);
+        Vector2 min_bounds = new Vector2(points[0].position.X, points[0].position.Y);
+        Vector2 max_bounds = new Vector2(points[0].position.X, points[0].position.Y);
 
         foreach (var point in points)
         {
@@ -98,7 +99,9 @@ class Pen
                 }
             }
         }
+
         SDL.SetRenderTarget(renderer, nint.Zero);
+
         canvas.PasteTexture(
             renderer,
             stroke_texture,
@@ -106,7 +109,9 @@ class Pen
             stroke_dimensions,
             IsEraser
         );
+
         SDL.DestroyTexture(stroke_texture);
+
         this.down = false;
     }
 

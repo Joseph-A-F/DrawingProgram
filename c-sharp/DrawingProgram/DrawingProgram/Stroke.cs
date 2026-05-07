@@ -7,11 +7,13 @@ namespace DrawingProgram;
 // temp class for curve. curve to canvas wipes data
 class Stroke
 {
+
     public struct Point
     {
         public Vector2 position;
         public double pressure;
     }
+
     private List<Point> points = new List<Point>();
 
     public IReadOnlyList<Point> Points => points;
@@ -62,9 +64,11 @@ class Stroke
 
                 for (int j = first_pressure_index + 1; j < last_pressure_index; j++)
                 {
-                    Point new_point = new Point();
-                    new_point.pressure = first_pressure_value + (last_pressure_value - first_pressure_value) * (j - first_pressure_index) / (last_pressure_index - first_pressure_index);
-                    new_point.position = points[j].position;
+                    Point new_point = new Point
+                    {
+                        pressure = first_pressure_value + (last_pressure_value - first_pressure_value) * (j - first_pressure_index) / (last_pressure_index - first_pressure_index),
+                        position = points[j].position
+                    };
                     points[j] = new_point;
                 }
             }

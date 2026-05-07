@@ -34,11 +34,11 @@ class DrawingProgram
             try
             {
                 this.canvas = CanvasLayer.Load(renderer, projectFolder, layerName);
-                System.Console.WriteLine("Loaded existing canvas.");
+                Console.WriteLine("Loaded existing canvas.");
             }
             catch (Exception ex)
             {
-                System.Console.WriteLine($"Failed to load canvas: {ex.Message}. Creating new one.");
+                Console.WriteLine($"Failed to load canvas: {ex.Message}. Creating new one.");
                 this.canvas = new CanvasLayer(renderer, 1400);
             }
         }
@@ -82,11 +82,11 @@ class DrawingProgram
             // Pen and Mouse drawing logic
             if (type == (uint)SDL.EventType.PenAxis && sdl_event.PAxis.Axis == SDL.PenAxis.Pressure && sdl_event.PAxis.Value > 0)
             {
-                this.pen.Down(canvas, sdl_event.PAxis);
+                this.pen.Down(sdl_event.PAxis);
             }
             else if (type == (uint)SDL.EventType.PenDown)
             {
-                this.pen.Down(canvas, sdl_event.PAxis);
+                this.pen.Down(sdl_event.PAxis);
             }
             else if (type == (uint)SDL.EventType.MouseButtonDown)
             {
@@ -96,7 +96,7 @@ class DrawingProgram
                     Y = sdl_event.Button.Y,
                     Value = 1.0f
                 };
-                this.pen.Down(canvas, pAxis);
+                this.pen.Down(pAxis);
             }
             else if (type == (uint)SDL.EventType.PenUp)
             {
@@ -166,7 +166,6 @@ class DrawingProgram
             {
                 canvas.FrameMove(0, -100);
             }
-
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Up)
             {
                 canvas.FrameMove(0, 100);
@@ -186,5 +185,6 @@ class DrawingProgram
             pen.Render(renderer);
         }
         SDL.RenderPresent(renderer);
+
     }
 }

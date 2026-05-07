@@ -39,6 +39,15 @@ class Stroke
         };
         points.Add(point);
     }
+
+    public void Push(SDL.MouseMotionEvent motion)
+    {
+        Point point = new Point
+        {
+            position = new Vector2(motion.X, motion.Y)
+        };
+        points.Add(point);
+    }
     public List<Point> Pop()
     {
 

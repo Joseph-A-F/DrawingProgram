@@ -11,11 +11,13 @@ class Pen
     private Stroke stroke = new Stroke();
     private float max_thickness = 40.0f;
     private bool down = false;
+    private bool pen_settings_changed = false;
+
     public bool IsEraser { get; set; } = false;
 
     public void Down(SDL.PenAxisEvent penAxis)
     {
-        Console.WriteLine($"PenAxis: {penAxis.X}, {penAxis.Y}, {penAxis.PenState}");
+        // Console.WriteLine($"PenAxis: {penAxis.X}, {penAxis.Y}, {penAxis.PenState}");
         if (penAxis.PenState.HasFlag(SDL.PenInputFlags.Down))
         {
             this.down = true;
@@ -24,7 +26,7 @@ class Pen
     }
     public void Down(SDL.PenMotionEvent penMotion)
     {
-        Console.WriteLine($"PenMotion: {penMotion.X}, {penMotion.Y}, {penMotion.PenState}");
+        // Console.WriteLine($"PenMotion: {penMotion.X}, {penMotion.Y}, {penMotion.PenState}");
         if (penMotion.PenState.HasFlag(SDL.PenInputFlags.Down))
         {
             this.down = true;
@@ -32,13 +34,22 @@ class Pen
         }
     }
 
-
+    public void Down(SDL.MouseMotionEvent motion)
+    {
+        System.Console.WriteLine($"MouseMotion: {motion.X}, {motion.Y}");
+        if (SDL.GetMouseState(out _, out _) == SDL.MouseButtonFlags.Left)
+        {
+            this.down = true;
+            stroke.Push(motion);
+        }
+    }
     public void Up(nint renderer, CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
         this.down = false;
         stroke.Push(pAxis);
         var stroke_data = stroke.Pop();
         RenderStroke(renderer, canvas, stroke_data);
+        System.Console.WriteLine("Pen Up");
     }
 
     public void RenderStroke(nint renderer, CanvasLayer canvas, List<Stroke.Point> points)
@@ -140,7 +151,11 @@ class Pen
         if (points.Count < 2) return;
 
         SDL.SetRenderDrawColor(renderer, color.R, color.G, color.B, color.A);
-
+        if (IsEraser)
+        {
+            System.Console.WriteLine("Should be White");
+            SDL.SetRenderDrawColor(renderer, 255, 255, 255, color.A);
+        }
         for (int i = 0; i < points.Count - 1; i++)
         {
             var p1 = points[i];
@@ -162,6 +177,12 @@ class Pen
             }
         }
 
+
     }
 
+    public void ThicknessMove(int v)
+    {
+        this.pen_settings_changed = true;
+        max_thickness += v;
+    }
 }

@@ -28,6 +28,10 @@ class DrawingProgram
         string layerName = "layer1";
         string layerPath = Path.Combine(projectFolder, layerName);
 
+        SDL.SetRenderDrawColor(renderer, 255 / 2, 255 / 2, 255 / 2, 255);
+        SDL.RenderClear(renderer);
+
+
         if (Directory.Exists(layerPath) && File.Exists(Path.Combine(layerPath, "layer_meta.json")))
         {
             try
@@ -81,7 +85,6 @@ class DrawingProgram
             }
 
             // Pen and Mouse drawing logic
-
             if (type == (uint)SDL.EventType.PenAxis)
             {
                 this.pen.Down(sdl_event.PAxis);
@@ -90,9 +93,18 @@ class DrawingProgram
             {
                 this.pen.Down(sdl_event.PMotion);
             }
+            if (type == (uint)SDL.EventType.PenDown)
+            {
+                // System.Console.WriteLine("Pen Down");
+                this.pen.Down(sdl_event.PAxis);
+            }
             if (type == (uint)SDL.EventType.PenUp)
             {
                 this.pen.Up(renderer, this.canvas, sdl_event.PAxis);
+            }
+            if (type == (uint)SDL.EventType.MouseMotion && pen.IsDown())
+            {
+                this.pen.Down(sdl_event.Motion);
             }
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.B)
             {
@@ -127,6 +139,16 @@ class DrawingProgram
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.Up)
             {
                 canvas.FrameMove(0, 100);
+            }
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.RightBracket)
+            {
+                System.Console.WriteLine("Increasing Thickness...");
+                this.pen.ThicknessMove(5);
+            }
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.LeftBracket)
+            {
+                System.Console.WriteLine("Decreasing Thickness...");
+                this.pen.ThicknessMove(-5);
             }
         }
 

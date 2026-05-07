@@ -20,7 +20,6 @@ class DrawingProgram
     public void Start()
     {
         SDLWindowConfigurationHelper.LoadWindowConfiguration(out nint window, out nint renderer);
-
         this.window = window;
         this.renderer = renderer;
 
@@ -44,10 +43,12 @@ class DrawingProgram
         }
         else
         {
-            this.canvas = new CanvasLayer(renderer, 1400);
-            this.canvas.ProjectFolder = projectFolder;
-            this.canvas.LayerName = layerName;
-            System.Console.WriteLine("Created new canvas.");
+            this.canvas = new CanvasLayer(renderer, 1400)
+            {
+                ProjectFolder = projectFolder,
+                LayerName = layerName
+            };
+            Console.WriteLine("Created new canvas.");
         }
 
         this.pen = new Pen();
@@ -80,66 +81,23 @@ class DrawingProgram
             }
 
             // Pen and Mouse drawing logic
-            if (type == (uint)SDL.EventType.PenAxis && sdl_event.PAxis.Axis == SDL.PenAxis.Pressure && sdl_event.PAxis.Value > 0)
+
+            if (type == (uint)SDL.EventType.PenAxis)
             {
                 this.pen.Down(sdl_event.PAxis);
             }
-            else if (type == (uint)SDL.EventType.PenDown)
+            if (type == (uint)SDL.EventType.PenMotion)
             {
-                this.pen.Down(sdl_event.PAxis);
+                this.pen.Down(sdl_event.PMotion);
             }
-            else if (type == (uint)SDL.EventType.MouseButtonDown)
+            if (type == (uint)SDL.EventType.PenUp)
             {
-                SDL.PenAxisEvent pAxis = new SDL.PenAxisEvent
-                {
-                    X = sdl_event.Button.X,
-                    Y = sdl_event.Button.Y,
-                    Value = 1.0f
-                };
-                this.pen.Down(pAxis);
+                this.pen.Up(renderer, this.canvas, sdl_event.PAxis);
             }
-            else if (type == (uint)SDL.EventType.PenUp)
-            {
-                this.pen.Up(renderer, canvas, sdl_event.PAxis);
-            }
-            else if (type == (uint)SDL.EventType.MouseButtonUp)
-            {
-                SDL.PenAxisEvent pAxis = new SDL.PenAxisEvent
-                {
-                    X = sdl_event.Button.X,
-                    Y = sdl_event.Button.Y
-                };
-                this.pen.Up(renderer, canvas, pAxis);
-            }
-            else if ((type == (uint)SDL.EventType.PenMotion || type == (uint)SDL.EventType.MouseMotion) && pen.IsDown())
-            {
-                SDL.PenAxisEvent pAxis = new SDL.PenAxisEvent();
-                pAxis.X = sdl_event.Motion.X;
-                pAxis.Y = sdl_event.Motion.Y;
-                if (type == (uint)SDL.EventType.MouseMotion)
-                {
-                    pAxis.Value = 0.0f;
-                }
-                this.pen.Down(canvas, pAxis);
-            }
-
-            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.R)
-            {
-                this.canvas.Recenter();
-                this.canvas.ResetZoom();
-            }
-
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.B)
             {
                 this.pen.IsEraser = !this.pen.IsEraser;
-                Console.WriteLine("Eraser tool: " + (this.pen.IsEraser ? "ON" : "OFF"));
             }
-
-            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.S)
-            {
-                this.canvas.Save(renderer);
-            }
-
             // Mouse Wheel Zoom
             if (type == (uint)SDL.EventType.MouseWheel)
             {

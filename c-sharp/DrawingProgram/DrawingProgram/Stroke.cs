@@ -20,8 +20,10 @@ class Stroke
 
     public void Push(SDL.PenAxisEvent pAxis)
     {
-        Point point = new Point();
-        point.position = new Vector2(pAxis.X, pAxis.Y);
+        Point point = new Point
+        {
+            position = new Vector2(pAxis.X, pAxis.Y)
+        };
         if (pAxis.Axis == SDL.PenAxis.Pressure)
         {
             point.pressure = pAxis.Value;
@@ -31,8 +33,10 @@ class Stroke
 
     public void Push(SDL.PenMotionEvent penMotion)
     {
-        Point point = new Point();
-        point.position = new Vector2(penMotion.X, penMotion.Y);
+        Point point = new Point
+        {
+            position = new Vector2(penMotion.X, penMotion.Y)
+        };
         points.Add(point);
     }
     public List<Point> Pop()
@@ -40,8 +44,6 @@ class Stroke
 
         this.Imputate();
         List<Point> answer = new List<Point>(points);
-
-
         points.Clear();
         return answer;
     }

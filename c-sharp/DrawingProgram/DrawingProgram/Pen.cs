@@ -15,19 +15,27 @@ class Pen
 
     public void Down(SDL.PenAxisEvent penAxis)
     {
-        this.down = true;
-        stroke.Push(penAxis);
+        Console.WriteLine($"PenAxis: {penAxis.X}, {penAxis.Y}, {penAxis.PenState}");
+        if (penAxis.PenState.HasFlag(SDL.PenInputFlags.Down))
+        {
+            this.down = true;
+            stroke.Push(penAxis);
+        }
     }
     public void Down(SDL.PenMotionEvent penMotion)
     {
-        this.down = true;
-
-        stroke.Push(penMotion);
+        Console.WriteLine($"PenMotion: {penMotion.X}, {penMotion.Y}, {penMotion.PenState}");
+        if (penMotion.PenState.HasFlag(SDL.PenInputFlags.Down))
+        {
+            this.down = true;
+            stroke.Push(penMotion);
+        }
     }
 
 
     public void Up(nint renderer, CanvasLayer canvas, SDL.PenAxisEvent pAxis)
     {
+        this.down = false;
         stroke.Push(pAxis);
         var stroke_data = stroke.Pop();
         RenderStroke(renderer, canvas, stroke_data);

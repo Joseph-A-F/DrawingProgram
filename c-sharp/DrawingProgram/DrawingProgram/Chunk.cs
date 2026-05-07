@@ -1,3 +1,4 @@
+using System.Text;
 using SDL3;
 
 namespace DrawingProgram;
@@ -28,11 +29,27 @@ public class Chunk
     // New static method to load a chunk from a PNG file
     public static Chunk Load(nint renderer, string path)
     {
+        if (renderer == nint.Zero)
+        {
+            throw new InvalidOperationException("Renderer is not initialized");
+        }
+        if (string.IsNullOrEmpty(path))
+        {
+            throw new ArgumentException("Path cannot be null or empty");
+        }
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException($"File not found: {path}");
+        }
+        Console.WriteLine($"Loading chunk texture from file: {path}");
+
         nint texture = SDL3.Image.LoadTexture(renderer, path);
+
         if (texture == nint.Zero)
         {
             throw new InvalidOperationException($"Failed to load chunk texture: {SDL.GetError()}");
         }
+        Console.WriteLine($"Loaded chunk texture to VRAM: {path}");
         // We need the texture to be a Target for drawing, but IMG_LoadTexture usually returns a Static texture.
         // So we create a new target texture and copy the loaded one onto it.
         Chunk chunk = new Chunk(renderer);

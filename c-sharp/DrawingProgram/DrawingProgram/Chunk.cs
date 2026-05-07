@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using SDL3;
 
@@ -43,12 +46,26 @@ public class Chunk
         }
         Console.WriteLine($"Loading chunk texture from file: {path}");
 
-        nint texture = SDL3.Image.LoadTexture(renderer, path);
+        // nint texture = nint.Zero;
+        // nint pPath;
+        nint surface = SDL3.Image.Load(path);
+
+        if (surface == nint.Zero)
+        {
+            throw new InvalidOperationException($"Failed to load surface: {SDL.GetError()}");
+        }
+
+        // 2. Convert the Surface into a Texture (VRAM)
+        nint texture = SDL.CreateTextureFromSurface(renderer, surface);
+
+        // 3. Clean up the surface immediately
+        SDL.DestroySurface(surface);
 
         if (texture == nint.Zero)
         {
-            throw new InvalidOperationException($"Failed to load chunk texture: {SDL.GetError()}");
+            throw new InvalidOperationException($"Failed to create texture: {SDL.GetError()}");
         }
+
         Console.WriteLine($"Loaded chunk texture to VRAM: {path}");
         // We need the texture to be a Target for drawing, but IMG_LoadTexture usually returns a Static texture.
         // So we create a new target texture and copy the loaded one onto it.

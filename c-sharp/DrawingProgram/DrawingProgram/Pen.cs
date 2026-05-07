@@ -13,10 +13,16 @@ class Pen
     private bool down = false;
     public bool IsEraser { get; set; } = false;
 
-    public void Down(SDL.PenAxisEvent pAxis)
+    public void Down(SDL.PenAxisEvent penAxis)
     {
         this.down = true;
-        stroke.Push(pAxis);
+        stroke.Push(penAxis);
+    }
+    public void Down(SDL.PenMotionEvent penMotion)
+    {
+        this.down = true;
+
+        stroke.Push(penMotion);
     }
 
 

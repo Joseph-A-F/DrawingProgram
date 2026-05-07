@@ -22,10 +22,19 @@ class Stroke
     {
         Point point = new Point();
         point.position = new Vector2(pAxis.X, pAxis.Y);
-        point.pressure = pAxis.Value;
+        if (pAxis.Axis == SDL.PenAxis.Pressure)
+        {
+            point.pressure = pAxis.Value;
+        }
         points.Add(point);
     }
 
+    public void Push(SDL.PenMotionEvent penMotion)
+    {
+        Point point = new Point();
+        point.position = new Vector2(penMotion.X, penMotion.Y);
+        points.Add(point);
+    }
     public List<Point> Pop()
     {
 
@@ -81,4 +90,5 @@ class Stroke
             }
         }
     }
+
 }

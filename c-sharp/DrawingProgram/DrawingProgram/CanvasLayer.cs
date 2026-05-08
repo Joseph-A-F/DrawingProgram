@@ -4,18 +4,23 @@ using SDL3;
 
 namespace DrawingProgram;
 
-// Should make it white by default for now
 class CanvasLayer
 {
-    private Vector2 frame_position = new Vector2(0, 0);
-    private double frame_scale = 1.0f;
-
-    private Dictionary<Vector2, Chunk> chunks = new Dictionary<Vector2, Chunk>();
+    struct ChunkHistory
+    {
+        public SDL.Surface chunk_buffer;
+        public Vector2 position;
+    }
     public string ProjectFolder { get; set; } = "default_project";
     public string LayerName { get; set; } = "layer1";
+    private Dictionary<Vector2, Chunk> chunks = new Dictionary<Vector2, Chunk>();
+    private Stack<List<ChunkHistory>> chunk_history = new Stack<List<ChunkHistory>>();
+    private Vector2 frame_position = new Vector2(0, 0);
+    private double frame_scale = 1.0f;
     public double FrameScale => frame_scale;
     private SDL.BlendMode eraser_blend_mode;
     private bool eraser_blend_mode_initialized = false;
+    private bool show_grid = false;
 
     public CanvasLayer(nint renderer, int width = 1400)
     {
@@ -59,16 +64,19 @@ class CanvasLayer
         float x1 = (float)(CameraScale() * x);
         float y1 = (float)(CameraScale() * y);
         frame_position += new Vector2(x1, y1);
+        show_grid = true;
     }
 
     public void Recenter()
     {
         frame_position = new Vector2(0, 0);
+        show_grid = true;
     }
 
     public void ResetZoom()
     {
         frame_scale = 1.0f;
+        show_grid = true;
     }
 
     public void FrameZoom(int integerY)
@@ -76,6 +84,7 @@ class CanvasLayer
         double scale_factor = -((float)integerY * 0.2);
         System.Console.WriteLine(scale_factor);
         frame_scale += scale_factor;
+        show_grid = true;
     }
 
     public void FrameZoom(int amount, Vector2 mousePos)
@@ -84,6 +93,7 @@ class CanvasLayer
         FrameZoom(amount);
         Vector2 newWindowPos = CanvasToWindowPosition(canvasPos);
         frame_position += (mousePos - newWindowPos);
+        show_grid = true;
     }
 
     private void InitializeEraserBlendMode()
@@ -127,6 +137,9 @@ class CanvasLayer
 
         float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
 
+        List<ChunkHistory> old_chunks = new List<ChunkHistory>();
+
+
         for (float cx = min_chunk_x; cx <= max_chunk_x; cx += Chunk.CHUNK_SIZE)
         {
             for (float cy = min_chunk_y; cy <= max_chunk_y; cy += Chunk.CHUNK_SIZE)
@@ -137,9 +150,6 @@ class CanvasLayer
                 {
                     chunks[chunk_pos] = new Chunk(renderer);
                 }
-                Chunk chunk = chunks[chunk_pos];
-
-                SDL.SetRenderTarget(renderer, chunk.texture_ptr);
                 if (erase)
                 {
                     SDL.SetTextureBlendMode(stroke_texture, eraser_blend_mode);
@@ -148,23 +158,28 @@ class CanvasLayer
                 {
                     SDL.SetTextureBlendMode(stroke_texture, SDL.BlendMode.Blend);
                 }
-
-                float dst_x = canvas_min.X - cx;
-                float dst_y = canvas_min.Y - cy;
-                float dst_w = stroke_texture_dimensions.X / scale;
-                float dst_h = stroke_texture_dimensions.Y / scale;
-
-                SDL.RenderTexture(renderer, stroke_texture, nint.Zero, new SDL.FRect
+                Chunk chunk = chunks[chunk_pos];
+                old_chunks.Add(new ChunkHistory
                 {
-                    X = dst_x,
-                    Y = dst_y,
-                    W = dst_w,
-                    H = dst_h
+                    chunk_buffer = chunk.GetSurface(renderer),
+                    position = chunk_pos
                 });
 
-                SDL.SetRenderTarget(renderer, nint.Zero);
+                SDL.SetTextureScaleMode(stroke_texture, SDL.ScaleMode.Nearest);
+                chunk.PasteTexture(renderer,
+                                   stroke_texture,
+                                   scale,
+                                   canvas_min,
+                                   cx,
+                                   cy,
+                                   stroke_texture_position,
+                                   stroke_texture_dimensions,
+                                   erase);
+
+
             }
         }
+        chunk_history.Push(old_chunks);
     }
 
     /**
@@ -208,11 +223,11 @@ class CanvasLayer
 
                 if (chunks.ContainsKey(chunkPos))
                 {
-                    SDL.SetRenderDrawColor(renderer, 0, 0, 0, 255);
+                    SDL.SetRenderDrawColor(renderer, 255 / 2 * 2 / 3, 255 / 2 * 2 / 3, 255 / 2 * 2 / 3, 50);
                 }
                 else
                 {
-                    SDL.SetRenderDrawColor(renderer, 150, 150, 150, 100);
+                    SDL.SetRenderDrawColor(renderer, 255 / 2 * 7 / 8, 255 / 2 * 7 / 8, 255 / 2 * 7 / 8, 25);
                 }
 
                 SDL.RenderRect(renderer, ref rect);
@@ -223,6 +238,7 @@ class CanvasLayer
 
     public void Render(nint renderer)
     {
+
         foreach (var chunk_key in chunks)
         {
             var chunk_position = chunk_key.Key;
@@ -230,6 +246,7 @@ class CanvasLayer
 
             SDL.SetRenderTarget(renderer, nint.Zero);
             SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL.SetTextureScaleMode(chunk.texture_ptr, SDL.ScaleMode.Nearest);
             float scale = (float)Math.Pow(Math.E, -1 * frame_scale);
             SDL.RenderTexture(renderer, chunk.texture_ptr, 0, new SDL.FRect
             {
@@ -239,6 +256,11 @@ class CanvasLayer
                 H = Chunk.CHUNK_SIZE * scale
             });
 
+        }
+        if (show_grid)
+        {
+            RenderChunkGrid(renderer);
+            show_grid = false;
         }
     }
 
@@ -316,6 +338,31 @@ class CanvasLayer
         }
 
         return layer;
+    }
+
+    public void Undo(nint renderer)
+    {
+        if (chunk_history.Count == 0) return;
+
+        List<ChunkHistory> old_chunks = chunk_history.Pop();
+        foreach (var old_chunk in old_chunks)
+        {
+            if (!chunks.ContainsKey(old_chunk.position))
+            {
+                chunks[old_chunk.position] = new Chunk(renderer);
+            }
+            nint old_chunk_ptr = SDL.CreateSurface(Chunk.CHUNK_SIZE, Chunk.CHUNK_SIZE, SDL.PixelFormat.RGBA8888);
+            if (old_chunk_ptr == nint.Zero)
+            {
+                throw new InvalidOperationException($"Failed to create SDL surface: {SDL.GetError()}");
+            }
+            Marshal.StructureToPtr<SDL.Surface>(old_chunk.chunk_buffer, old_chunk_ptr, false);
+
+            chunks[old_chunk.position].Replace(renderer, SDL.CreateTextureFromSurface(renderer, old_chunk_ptr));
+
+            SDL.DestroySurface(old_chunk_ptr);
+            // TODO FIX MEMORY LEAK
+        }
     }
 
     ~CanvasLayer()

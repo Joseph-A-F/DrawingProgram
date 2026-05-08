@@ -12,6 +12,19 @@ class Pen
     private float max_thickness = 40.0f;
     private bool down = false;
     private bool pen_settings_changed = false;
+    private SDL.BlendMode eraser_blend_mode;
+
+    public Pen()
+    {
+        eraser_blend_mode = SDL.ComposeCustomBlendMode(
+            SDL.BlendFactor.Zero,
+            SDL.BlendFactor.OneMinusSrcAlpha,
+            SDL.BlendOperation.Add,
+            SDL.BlendFactor.Zero,
+            SDL.BlendFactor.OneMinusSrcAlpha,
+            SDL.BlendOperation.Add
+        );
+    }
 
     public bool IsEraser { get; set; } = false;
 
@@ -184,5 +197,6 @@ class Pen
     {
         this.pen_settings_changed = true;
         max_thickness += v;
+        if (max_thickness < 0.0f) max_thickness = 0.0f;
     }
 }

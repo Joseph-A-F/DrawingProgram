@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Numerics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -11,10 +12,11 @@ public class Chunk
     public nint texture_ptr;
     public const int CHUNK_SIZE = 800;
 
+    const SDL.PixelFormat rGBA8888 = SDL.PixelFormat.RGBA8888;
     public Chunk(nint renderer)
     {
         texture_ptr = SDL.CreateTexture(renderer,
-                                        SDL.PixelFormat.RGBA8888,
+                                        rGBA8888,
                                         SDL.TextureAccess.Target,
                                         CHUNK_SIZE,
                                         CHUNK_SIZE);
@@ -110,6 +112,71 @@ public class Chunk
         SDL.SetRenderTarget(renderer, old_target);
     }
 
+    public void PasteTexture(nint renderer,
+                               nint stroke_texture,
+                               float scale,
+                               Vector2 canvas_min,
+                               float cx,
+                               float cy,
+                               Vector2 stroke_texture_position,
+                               Vector2 stroke_texture_dimensions,
+                               bool erase = false)
+    {
+        SDL.SetRenderTarget(renderer, texture_ptr);
+
+
+        float dst_x = canvas_min.X - cx;
+        float dst_y = canvas_min.Y - cy;
+        float dst_w = stroke_texture_dimensions.X / scale;
+        float dst_h = stroke_texture_dimensions.Y / scale;
+
+        SDL.RenderTexture(renderer, stroke_texture, nint.Zero, new SDL.FRect
+        {
+            X = dst_x,
+            Y = dst_y,
+            W = dst_w,
+            H = dst_h
+        });
+
+        SDL.SetRenderTarget(renderer, nint.Zero);
+    }
+
+    public SDL.Surface GetSurface(nint renderer)
+    {
+        var old_render_target = SDL.GetRenderTarget(renderer);
+        SDL.SetRenderTarget(renderer, texture_ptr);
+        nint surface_ptr = SDL.RenderReadPixels(renderer, new SDL.Rect
+        {
+            X = 0,
+            Y = 0,
+            W = CHUNK_SIZE,
+            H = CHUNK_SIZE
+        });
+        if (surface_ptr == nint.Zero)
+        {
+            System.Console.WriteLine("Failed to read pixels from chunk: " + SDL.GetError());
+            throw new InvalidOperationException("Failed to read pixels from chunk: " + SDL.GetError());
+        }
+        SDL.Surface surface = Marshal.PtrToStructure<SDL.Surface>(surface_ptr);
+
+        SDL.SetRenderTarget(renderer, old_render_target);
+        return surface;
+
+    }
+
+    public void Replace(nint renderer, nint texture_ptr)
+    {
+        var new_texture = SDL.CreateTexture(renderer, rGBA8888, SDL.TextureAccess.Target, CHUNK_SIZE, CHUNK_SIZE);
+        var old_target = SDL.GetRenderTarget(renderer);
+        SDL.SetRenderTarget(renderer, new_texture);
+        SDL.RenderTexture(renderer, texture_ptr, nint.Zero, nint.Zero);
+        if (this.texture_ptr != nint.Zero)
+        {
+            SDL.DestroyTexture(this.texture_ptr);
+        }
+        this.texture_ptr = new_texture;
+        SDL.SetRenderTarget(renderer, old_target);
+    }
 
     ~Chunk()
     {

@@ -83,6 +83,9 @@ class DrawingProgram
                 SDLWindowConfigurationHelper.SaveWindowConfiguration(window);
                 running = false;
             }
+            var mod_state = SDL.GetModState();
+            System.Console.WriteLine(mod_state);
+            var mod_pressed = mod_state.HasFlag(SDL.Keymod.LGUI) || mod_state.HasFlag(SDL.Keymod.LCtrl);
 
             // Pen and Mouse drawing logic
             if (type == (uint)SDL.EventType.PenAxis)
@@ -109,6 +112,16 @@ class DrawingProgram
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.B)
             {
                 this.pen.IsEraser = !this.pen.IsEraser;
+            }
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.LeftBracket)
+            {
+                System.Console.WriteLine("Decreasing Thickness...");
+                this.pen.ThicknessMove(-5);
+            }
+            if (type == (uint)SDL.EventType.KeyDown && mod_pressed && sdl_event.Key.Key == SDL.Keycode.Z)
+            {
+                System.Console.WriteLine("Undoing...");
+                this.canvas.Undo(renderer);
             }
             // Mouse Wheel Zoom
             if (type == (uint)SDL.EventType.MouseWheel)
@@ -143,13 +156,14 @@ class DrawingProgram
             if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.RightBracket)
             {
                 System.Console.WriteLine("Increasing Thickness...");
-                this.pen.ThicknessMove(5);
+                pen.ThicknessMove(5);
             }
-            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.LeftBracket)
+
+            if (type == (uint)SDL.EventType.KeyDown && sdl_event.Key.Key == SDL.Keycode.S && mod_pressed)
             {
-                System.Console.WriteLine("Decreasing Thickness...");
-                this.pen.ThicknessMove(-5);
+                canvas.Save(renderer);
             }
+
         }
 
         // Console.WriteLine("Pen is Down? " + pen.IsDown());

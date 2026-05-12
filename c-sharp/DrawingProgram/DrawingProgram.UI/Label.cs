@@ -35,7 +35,8 @@ public class Label : Element
     public Label(Context context) : base(context)
     {
         Solid = true;
-
+        UpdateArrangement();
+    
     }
 
 
@@ -60,7 +61,7 @@ public class Label : Element
     {
         SDL.SetRenderDrawColor(context.renderer, 255, 255, 255, 255);
 
-        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), 50);
+        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), 40);
         this.text_surface_ptr = TTF.RenderTextSolid(font, text, (nuint)text.Length, color);
         if (text_surface_ptr == nint.Zero)
         {

@@ -31,17 +31,17 @@ public class Element : IEnumerable<Element>
         this.UpdateArrangement();
     }
 
-    private void UpdateArrangement()
+    protected void UpdateArrangement()
     {
-        var old_center = new Vector2(position.X, position.Y);
+        // var old_center = new Vector2(position.X, position.Y);
 
         // Get list of ints that describe how much space each child needs
         var margins = new List<Vector2>();
-        if (this.Solid)
-        {
-            margins.Add(this.GetMargin());
-        }
-        foreach (var child in this)
+        // if (this.Solid)
+        // {
+        //     // margins.Add(this.GetMargin());
+        // }
+        foreach (var child in Children)
         {
             Vector2 margin = child.GetMargin();
             margins.Add(margin);
@@ -113,10 +113,11 @@ public class Element : IEnumerable<Element>
                 temp.X += this.GetMargin().X;
             }
         }
-        foreach (var child in this)
+        foreach (var child in Children)
         {
+            // if (child.HasChildren()) continue;
             child.SetPreferedPosition(new Vector2(temp.X, temp.Y));
-            if (child.orientation == UIOrientation.Vertical)
+            if (this.orientation == UIOrientation.Vertical)
             {
                 temp.Y += child.GetMargin().Y;
             }
@@ -125,10 +126,15 @@ public class Element : IEnumerable<Element>
                 temp.X += child.GetMargin().X;
             }
         }
-        foreach (var child in this)
+        foreach (var child in Children)
         {
             child.UpdateArrangement();
         }
+    }
+
+    private bool HasChildren()
+    {
+        return Children.Count > 0;
     }
 
     private Element SetPreferedPosition(Vector2 vector2)
@@ -160,12 +166,20 @@ public class Element : IEnumerable<Element>
     public Element RemoveChild(Element child)
     {
         Children.Remove(child);
+        UpdateArrangement();
         return this;
     }
 
     public IEnumerator<Element> GetEnumerator()
     {
-        return Children.GetEnumerator();
+        foreach (var child in Children)
+        {
+            yield return child;
+            foreach (var descendant in child)
+            {
+                yield return descendant;
+            }
+        }
     }
 
     IEnumerator IEnumerable.GetEnumerator()
@@ -206,6 +220,22 @@ public class Element : IEnumerable<Element>
             SetPreferedPosition(new Vector2(width / 2, height / 2));
         }
         UpdateArrangement();
+        return this;
+    }
+
+    public override string ToString()
+    {
+        var answer = $"- {position}";
+        foreach (var item in Children)
+        {
+            answer += $"\n\t{item.ToString()}";
+        }
+        return answer;
+    }
+
+    public Element DebugPrintTree()
+    {
+        System.Console.WriteLine($"{this.ToString()}");
         return this;
     }
 }

@@ -43,13 +43,15 @@ public class Label : Element
 
     public override void Draw()
     {
+        base.Draw();
         SDL.RenderTexture(context.renderer, text_texture_ptr, nint.Zero, new SDL.FRect
         {
-            X = rect.X,
-            Y = rect.Y,
-            W = rect.Width,
-            H = rect.Height
+            X = margin.X,
+            Y = margin.Y,
+            W = margin.Width,
+            H = margin.Height
         });
+
     }
 
     public Element SetText(string text)
@@ -64,7 +66,7 @@ public class Label : Element
         }
         this.text_surface = Marshal.PtrToStructure<SDL.Surface>(text_surface_ptr);
         this.text_texture_ptr = SDL.CreateTextureFromSurface(context.renderer, text_surface_ptr);
-        rect = new Rectangle((int)(position.X - text_surface.Width / 2), (int)(position.Y - text_surface.Height / 2), text_surface.Width, text_surface.Height);
+        margin = new Rectangle((int)(center.X - text_surface.Width / 2), (int)(center.Y - text_surface.Height / 2), text_surface.Width, text_surface.Height);
         TTF.CloseFont(font);
         return this;
     }

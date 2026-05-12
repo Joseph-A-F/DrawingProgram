@@ -89,8 +89,10 @@ public class UITest
         // ui_tree.Update();
         SDL.SetRenderDrawColor(renderer, 255 / 5, 255 / 5, 255 / 5, 255);
         SDL.RenderClear(renderer);
+        ui_tree.DebugPrintTree();
         foreach (var element in ui_tree)
         {
+
             element.DebugDraw();
             element.Draw();
         }

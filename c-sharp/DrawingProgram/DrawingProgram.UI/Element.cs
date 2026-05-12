@@ -13,17 +13,20 @@ public class Element : IEnumerable<Element>
     public bool Solid { get; set; } = false;
     private nint texture_ptr;
 
-    protected Vector2 position = new Vector2();
+    protected Vector2 center = new Vector2();
     protected Context context;
-    protected Rectangle rect;
+    protected Rectangle margin;
+    protected Rectangle padding;
     private UIOrientation orientation = UIOrientation.Vertical;
     private Vector2 end_of_line;
     private Vector2 start_of_line;
+    private Element parent;
 
     public Element(Context context)
     {
         this.context = context;
-        rect = new Rectangle(0, 0, 0, 0);
+        margin = new Rectangle(0, 0, 0, 0);
+        padding = new Rectangle(0, 0, 0, 0);
         // if (Align == UIAlign.Center)
         // {
 
@@ -34,6 +37,11 @@ public class Element : IEnumerable<Element>
     protected void UpdateArrangement()
     {
         // var old_center = new Vector2(position.X, position.Y);
+        if (Align == UIAlign.Center && this.parent == null)
+        {
+            var window_size_check = SDL.GetWindowSize(context.window, out int width, out int height);
+            SetPreferedPosition(new Vector2(width / 2, height / 2));
+        }
 
         // Get list of ints that describe how much space each child needs
         var margins = new List<Vector2>();
@@ -67,11 +75,11 @@ public class Element : IEnumerable<Element>
         this.start_of_line = new Vector2();
         if (orientation == UIOrientation.Vertical)
         {
-            start_of_line = new Vector2(position.X, position.Y - total_length / 2);
+            start_of_line = new Vector2(center.X, center.Y - total_length / 2);
         }
         else
         {
-            start_of_line = new Vector2(position.X - total_length / 2, position.Y);
+            start_of_line = new Vector2(center.X - total_length / 2, center.Y);
         }
 
         //Calculate end of line 
@@ -81,11 +89,11 @@ public class Element : IEnumerable<Element>
         this.end_of_line = new Vector2();
         if (orientation == UIOrientation.Vertical)
         {
-            end_of_line = new Vector2(position.X, position.Y + total_length / 2);
+            end_of_line = new Vector2(center.X, center.Y + total_length / 2);
         }
         else
         {
-            end_of_line = new Vector2(position.X + total_length / 2, position.Y);
+            end_of_line = new Vector2(center.X + total_length / 2, center.Y);
         }
 
         // for each child set preferred position 
@@ -128,17 +136,17 @@ public class Element : IEnumerable<Element>
 
     private Element SetPreferedPosition(Vector2 vector2)
     {
-        position = vector2;
-        rect.X = (int)vector2.X - rect.Width / 2;
-        rect.Y = (int)vector2.Y - rect.Height / 2;
+        center = vector2;
+        margin.X = (int)vector2.X - margin.Width / 2;
+        margin.Y = (int)vector2.Y - margin.Height / 2;
         return this;
     }
 
     private Vector2 GetMargin()
     {
         return new Vector2(
-            rect.Width,
-            rect.Height
+            margin.Width,
+            margin.Height
         );
     }
 
@@ -147,9 +155,16 @@ public class Element : IEnumerable<Element>
 
     public Element Child(Element child)
     {
+        child.SetParent(this);
         Children.Add(child);
         UpdateArrangement();
         return this;
+    }
+
+    private void SetParent(Element element)
+    {
+        this.parent = element;
+        // throw new NotImplementedException();
     }
 
     public Element RemoveChild(Element child)
@@ -176,21 +191,29 @@ public class Element : IEnumerable<Element>
         return GetEnumerator();
     }
 
-    public virtual void Draw() { }
+    public virtual void Draw()
+    {
+        Update();
+    }
+
+    private void Update()
+    {
+        UpdateArrangement();
+    }
 
     public virtual void DebugDraw()
     {
         SDL.SetRenderDrawColor(context.renderer, 255 / 2, 255, 255, 255 / 4);
         //Rect
-        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Right, rect.Top);
-        SDL.RenderLine(context.renderer, rect.Right, rect.Top, rect.Right, rect.Bottom);
-        SDL.RenderLine(context.renderer, rect.Left, rect.Bottom, rect.Right, rect.Bottom);
-        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Left, rect.Bottom);
-        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Right, rect.Bottom);
-        SDL.RenderLine(context.renderer, rect.Right, rect.Top, rect.Left, rect.Bottom);
+        SDL.RenderLine(context.renderer, margin.Left, margin.Top, margin.Right, margin.Top);
+        SDL.RenderLine(context.renderer, margin.Right, margin.Top, margin.Right, margin.Bottom);
+        SDL.RenderLine(context.renderer, margin.Left, margin.Bottom, margin.Right, margin.Bottom);
+        SDL.RenderLine(context.renderer, margin.Left, margin.Top, margin.Left, margin.Bottom);
+        SDL.RenderLine(context.renderer, margin.Left, margin.Top, margin.Right, margin.Bottom);
+        SDL.RenderLine(context.renderer, margin.Right, margin.Top, margin.Left, margin.Bottom);
         //Axis
-        SDL.RenderLine(context.renderer, position.X - 10000, position.Y, position.X + 10000, position.Y);
-        SDL.RenderLine(context.renderer, position.X, position.Y - 10000, position.X, position.Y + 10000);
+        SDL.RenderLine(context.renderer, center.X - 10000, center.Y, center.X + 10000, center.Y);
+        SDL.RenderLine(context.renderer, center.X, center.Y - 10000, center.X, center.Y + 10000);
     }
 
     public Element SetOrientation(UIOrientation orientation)
@@ -203,18 +226,14 @@ public class Element : IEnumerable<Element>
     public Element SetAlign(UIAlign center)
     {
         this.Align = center;
-        if (Align == UIAlign.Center)
-        {
-            var window_size_check = SDL.GetWindowSize(context.window, out int width, out int height);
-            SetPreferedPosition(new Vector2(width / 2, height / 2));
-        }
+
         UpdateArrangement();
         return this;
     }
 
     public override string ToString()
     {
-        var answer = $"- {position}";
+        var answer = $"- {center}";
         foreach (var item in Children)
         {
             answer += $"\n\t{item.ToString()}";

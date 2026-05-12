@@ -32,15 +32,16 @@ public class UITest
     public Element BuildUI()
     {
         return new Element(context)
-        {
-            Children =
-            {
-                new Label(context)
-                {
-                    Text = "Something",
-                },
-            },
-        };
+        .SetAlign(UIAlign.Center)
+        .AddChild(new Label(context).SetText("Fuck"))
+        .AddChild(new Label(context).SetText("Fuck2"))
+        .AddChild(new Label(context).SetText("Fuck3"))
+        .AddChild(new Label(context).SetText("Fuck4")
+                        .SetOrientation(UIOrientation.Horizontal)
+                        .AddChild(new Label(context).SetText("Fuck5"))
+                        )
+        .AddChild(new Label(context).SetText("Fuck6"))
+        ;
     }
 
     internal void Start()
@@ -63,8 +64,8 @@ public class UITest
 
     private void Loop(nint renderer)
     {
-        // this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
 
+        this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
         while (SDL.PollEvent(out var sdl_event))
         {
 
@@ -74,7 +75,7 @@ public class UITest
                 running = false;
             }
         }
-        ui_tree.Update();
+        // ui_tree.Update();
         SDL.SetRenderDrawColor(renderer, 255 / 5, 255 / 5, 255 / 5, 255);
         SDL.RenderClear(renderer);
         foreach (var element in ui_tree)

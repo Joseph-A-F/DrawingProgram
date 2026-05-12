@@ -1,0 +1,82 @@
+using System.Drawing;
+using System.Runtime.InteropServices;
+using SDL3;
+
+namespace DrawingProgram.UI;
+
+public class Label : Element
+{
+
+    public string Text { get; set; } = "";
+
+
+    public SDL.Color background_color = new SDL.Color()
+    {
+        R = (byte)255,
+        G = (byte)255,
+        B = (byte)255,
+        A = (byte)255
+    };
+
+    public SDL.Color color = new SDL.Color()
+    {
+        R = (byte)255,
+        G = (byte)255,
+        B = (byte)255,
+        A = (byte)255
+    };
+    private nint text_texture_ptr;
+    private nint text_surface_ptr;
+    private SDL.Surface text_surface;
+
+    private SDL.FRect background_rect { get; set; } = new SDL.FRect();
+
+
+    public Label(Context context) : base(context)
+    {
+        Solid = true;
+
+    }
+
+
+    public override void Draw()
+    {
+        // var squircle = new RoundedRectangle(500, 500, 200, 100, 10);
+
+
+        SDL.RenderTexture(context.renderer, text_texture_ptr, nint.Zero, new SDL.FRect
+        {
+            X = rect.X,
+            Y = rect.Y,
+            W = rect.Width,
+            H = rect.Height
+        });
+
+
+
+    }
+
+    public Element SetText(string text)
+    {
+        SDL.SetRenderDrawColor(context.renderer, 255, 255, 255, 255);
+
+        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), 50);
+        this.text_surface_ptr = TTF.RenderTextSolid(font, text, (nuint)text.Length, color);
+        if (text_surface_ptr == nint.Zero)
+        {
+            throw new InvalidOperationException($"Failed to render text: {SDL.GetError()}");
+        }
+        this.text_surface = Marshal.PtrToStructure<SDL.Surface>(text_surface_ptr);
+        this.text_texture_ptr = SDL.CreateTextureFromSurface(context.renderer, text_surface_ptr);
+        rect = new Rectangle((int)(position.X - text_surface.Width / 2), (int)(position.Y - text_surface.Height / 2), text_surface.Width, text_surface.Height);
+        TTF.CloseFont(font);
+        return this;
+    }
+
+    ~Label()
+    {
+        SDL.DestroySurface(text_surface_ptr);
+        SDL.DestroyTexture(text_texture_ptr);
+    }
+
+}

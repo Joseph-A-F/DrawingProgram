@@ -69,7 +69,7 @@ public class UITest
     private void Loop(nint renderer)
     {
 
-        this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
+        // this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
         while (SDL.PollEvent(out var sdl_event))
         {
 
@@ -77,6 +77,13 @@ public class UITest
             if (type == (uint)SDL.EventType.Quit)
             {
                 running = false;
+            }
+            if (type == (uint)SDL.EventType.User)
+            {
+                if (sdl_event.User.Code == 444)
+                {
+                    ui_tree = BuildUI();
+                }
             }
         }
         // ui_tree.Update();

@@ -28,6 +28,7 @@ public class Label : Element
     private nint text_texture_ptr;
     private nint text_surface_ptr;
     private SDL.Surface text_surface;
+    private int fontsize = 40;
 
     private SDL.FRect background_rect { get; set; } = new SDL.FRect();
 
@@ -36,15 +37,12 @@ public class Label : Element
     {
         Solid = true;
         UpdateArrangement();
-    
+
     }
 
 
     public override void Draw()
     {
-        // var squircle = new RoundedRectangle(500, 500, 200, 100, 10);
-
-
         SDL.RenderTexture(context.renderer, text_texture_ptr, nint.Zero, new SDL.FRect
         {
             X = rect.X,
@@ -52,16 +50,13 @@ public class Label : Element
             W = rect.Width,
             H = rect.Height
         });
-
-
-
     }
 
     public Element SetText(string text)
     {
         SDL.SetRenderDrawColor(context.renderer, 255, 255, 255, 255);
 
-        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), 40);
+        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), fontsize);
         this.text_surface_ptr = TTF.RenderTextSolid(font, text, (nuint)text.Length, color);
         if (text_surface_ptr == nint.Zero)
         {
@@ -71,6 +66,11 @@ public class Label : Element
         this.text_texture_ptr = SDL.CreateTextureFromSurface(context.renderer, text_surface_ptr);
         rect = new Rectangle((int)(position.X - text_surface.Width / 2), (int)(position.Y - text_surface.Height / 2), text_surface.Width, text_surface.Height);
         TTF.CloseFont(font);
+        return this;
+    }
+    public Element SetFontSize(int size)
+    {
+        this.fontsize = size;
         return this;
     }
 

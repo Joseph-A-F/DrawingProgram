@@ -49,17 +49,6 @@ public class Element : IEnumerable<Element>
 
         // get total length of arrangement 
         var total_length = 0;
-        // if (this.Solid)
-        // {
-        //     if (orientation == UIOrientation.Vertical)
-        //     {
-        //         total_length += (int)GetMargin.Y;
-        //     }
-        //     else
-        //     {
-        //         total_length += (int)margin.X;
-        //     }
-        // }
         foreach (var margin in margins)
         {
             if (orientation == UIOrientation.Vertical)
@@ -156,7 +145,7 @@ public class Element : IEnumerable<Element>
     public List<Element> Children { get; set; } = new List<Element>();
 
 
-    public Element AddChild(Element child)
+    public Element Child(Element child)
     {
         Children.Add(child);
         UpdateArrangement();
@@ -239,3 +228,15 @@ public class Element : IEnumerable<Element>
         return this;
     }
 }
+
+/**
+Things to do:
+
+TODO Two rects content and margins 
+TODO Physics parameters 
+
+TODO Rebuilding Tree Signal 
+
+
+
+*/

@@ -33,20 +33,19 @@ public class UITest
     {
         return new Element(context)
         .SetAlign(UIAlign.Center)
-        .AddChild(new Label(context).SetText("Fuck"))
-        .AddChild(new Label(context).SetText("Fuck4")
-                        .AddChild(new Label(context).SetText("Fuck5"))
-                        .AddChild(new Label(context).SetText("Fuck6"))
-                        .AddChild(new Label(context).SetText("Fuck6-1"))
-                        .AddChild(new Label(context).SetText("Fuck6-2"))
+        .Child(new Clock(context))
+        .Child(new Label(context).SetText("Fuck"))
+        .Child(new Label(context).SetText("Fuck4")
+                        .Child(new Label(context).SetText("Fuck5"))
+                        .Child(new Label(context).SetText("Fuck6"))
+                        .Child(new Label(context).SetText("Fuck6-1"))
+                        .Child(new Label(context).SetText("Fuck6-2"))
                         .SetOrientation(UIOrientation.Horizontal)
                         )
-        .AddChild(new Label(context).SetText("Fuck2"))
-        .AddChild(new Label(context).SetText("Fuck3"))
-        .AddChild(new Label(context).SetText("Fuck7"))
-        .AddChild(new Label(context).SetText("Fuck8"))
-        .DebugPrintTree()
-        ;
+        .Child(new Label(context).SetText("Fuck2"))
+        .Child(new Label(context).SetText("Fuck3"))
+        .Child(new Label(context).SetText("Fuck7"))
+        .Child(new Label(context).SetText("Fuck8"));
     }
 
     internal void Start()

@@ -5,10 +5,14 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-  <None Update="../Assets/**" CopyToOutputDirectory="PreserveNewest" />
+  <Content Include="Assets\**">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </Content>
     <PackageReference Include="SDL3-CS" Version="3.5.0-preview.20260213-150035" />
     <PackageReference Include="SDL3-CS.Native" Version="3.4.2" />
     <PackageReference Include="SDL3-CS.Native.Image" Version="3.5.0" />
+    <PackageReference Include="SDL3-CS.Native.Mixer" Version="3.2.0" />
+    <PackageReference Include="SDL3-CS.Native.Shadercross" Version="3.0.0" />
     <PackageReference Include="SDL3-CS.Native.TTF" Version="3.3.0" /> 
   </ItemGroup>
 </Project>

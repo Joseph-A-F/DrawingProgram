@@ -11,7 +11,7 @@ class Program
 
     public static void Main(string[] args)
     {
-        SDL3.TTF.Init();
+
         new UITest().Start();
     }
 }
@@ -20,20 +20,24 @@ class Program
 public class UITest
 {
     private bool running = true;
+    private nint window;
+    private nint renderer;
+    private Context context;
+    private Element ui_tree;
 
     public UITest()
     {
     }
 
-    public static Element BuildUI()
+    public Element BuildUI()
     {
-        return new Element
+        return new Element(context)
         {
             Children =
             {
-                new Label
+                new Label(context)
                 {
-                    Text = "Hello World",
+                    Text = "Something",
                 },
             },
         };
@@ -42,6 +46,14 @@ public class UITest
     internal void Start()
     {
         SDLWindowConfigurationHelper.LoadWindowConfiguration(out nint window, out nint renderer);
+        this.window = window;
+        this.renderer = renderer;
+        this.context = new Context(
+            window,
+            renderer
+        );
+
+        this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
         while (running)
         {
             Loop(renderer);
@@ -51,7 +63,7 @@ public class UITest
 
     private void Loop(nint renderer)
     {
-        var ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
+        // this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
 
         while (SDL.PollEvent(out var sdl_event))
         {
@@ -62,12 +74,13 @@ public class UITest
                 running = false;
             }
         }
-
+        ui_tree.Update();
         SDL.SetRenderDrawColor(renderer, 255 / 5, 255 / 5, 255 / 5, 255);
         SDL.RenderClear(renderer);
         foreach (var element in ui_tree)
         {
-            element.Draw(renderer);
+            element.DebugDraw();
+            element.Draw();
         }
         SDL.RenderPresent(renderer);
     }

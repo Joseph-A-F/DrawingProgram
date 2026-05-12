@@ -5,11 +5,23 @@ using System.Formats.Tar;
 using System.Numerics;
 using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
+using Microsoft.VisualBasic;
 using SDL3;
 
 namespace DrawingProgram.UI;
 
+public class Context
+{
+    public nint window;
+    public nint renderer;
 
+
+    public Context(nint window, nint renderer)
+    {
+        this.window = window;
+        this.renderer = renderer;
+    }
+}
 
 public class RoundedRectangle : IEnumerable<Vector2>
 {
@@ -81,21 +93,6 @@ public class RoundedRectangle : IEnumerable<Vector2>
                 -circle_corner_points[i].X + X,
                 -circle_corner_points[i].Y + Y));
         }
-        // for (int i = 0; i < circle_corner_points.Count; i++)
-        // {
-        //     var point = new Vector2(
-        //         -circle_corner_points[i].X + 10 + X,
-        //         circle_corner_points[i].Y + 10 + Y);
-        //     points.Add(point);
-        // }
-        // for (int i = 0; i < circle_corner_points.Count; i++)
-        // {
-        //     var point = new Vector2(
-        //         circle_corner_points[i].X + 10 + X + Width,
-        //         circle_corner_points[i].Y + 10 + Y);
-        //     points.Add(point);
-        // }
-
         this.points = points;
         return points;
     }
@@ -111,18 +108,51 @@ public class RoundedRectangle : IEnumerable<Vector2>
     }
 }
 
+public enum UIAlign
+{
+    Left,
+    Center,
+    Right
+}
+public enum UIMargin
+{
+    FitToScreen,
+    FitToContent
+}
+
 public class Element : IEnumerable<Element>
 {
+    public UIAlign Align { get; set; } = UIAlign.Center;
+    public UIMargin Margin { get; set; } = UIMargin.FitToScreen;
+
     private nint texture_ptr;
 
-    public Element()
-    {
+    protected Vector2 center_position = new Vector2();
+    protected Context context;
+    protected Rectangle rect;
 
+    public Element(Context context)
+    {
+        this.context = context;
+        rect = new Rectangle(0, 0, 0, 0);
+        if (Align == UIAlign.Center)
+        {
+            var window_size_check = SDL.GetWindowSize(context.window, out int width, out int height);
+            // System.Console.WriteLine("Window size check: " + window_size_check);
+            center_position = new Vector2(width / 2, height / 2);
+        }
     }
 
     public List<Element> Children { get; set; } = new List<Element>();
 
-    public virtual void Draw(nint renderer) { }
+    public virtual void Update()
+    {
+        foreach (var child in Children)
+        {
+            child.Update();
+        }
+    }
+    public virtual void Draw() { }
 
     public IEnumerator<Element> GetEnumerator()
     {
@@ -134,6 +164,20 @@ public class Element : IEnumerable<Element>
         return GetEnumerator();
     }
 
+    public virtual void DebugDraw()
+    {
+        SDL.SetRenderDrawColor(context.renderer, 255 / 2, 255, 255, 255 / 4);
+        //Rect
+        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Right, rect.Top);
+        SDL.RenderLine(context.renderer, rect.Right, rect.Top, rect.Right, rect.Bottom);
+        SDL.RenderLine(context.renderer, rect.Left, rect.Bottom, rect.Right, rect.Bottom);
+        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Left, rect.Bottom);
+        SDL.RenderLine(context.renderer, rect.Left, rect.Top, rect.Right, rect.Bottom);
+        SDL.RenderLine(context.renderer, rect.Right, rect.Top, rect.Left, rect.Bottom);
+        //Axis
+        SDL.RenderLine(context.renderer, center_position.X - 10000, center_position.Y, center_position.X + 10000, center_position.Y);
+        SDL.RenderLine(context.renderer, center_position.X, center_position.Y - 10000, center_position.X, center_position.Y + 10000);
+    }
 }
 
 public class Label : Element
@@ -157,37 +201,58 @@ public class Label : Element
         B = (byte)255,
         A = (byte)255
     };
+    private nint text_texture_ptr;
+    private nint text_surface_ptr;
+    private SDL.Surface text_surface;
 
     private SDL.FRect background_rect { get; set; } = new SDL.FRect();
 
 
-    public Label()
+    public Label(Context context) : base(context)
     {
+
+        SDL.SetRenderDrawColor(context.renderer, 255, 255, 255, 255);
+
+
 
     }
 
-    public override void Draw(nint renderer)
+    public override void Update()
+    {
+        base.Update();
+        var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), 50);
+        this.text_surface_ptr = TTF.RenderTextSolid(font, Text, (nuint)Text.Length, color);
+        if (text_surface_ptr == nint.Zero)
+        {
+            throw new InvalidOperationException($"Failed to render text: {SDL.GetError()}");
+        }
+        this.text_surface = Marshal.PtrToStructure<SDL.Surface>(text_surface_ptr);
+        this.text_texture_ptr = SDL.CreateTextureFromSurface(context.renderer, text_surface_ptr);
+        rect = new Rectangle((int)(center_position.X - text_surface.Width / 2), (int)(center_position.Y - text_surface.Height / 2), text_surface.Width, text_surface.Height);
+        TTF.CloseFont(font);
+    }
+
+    public override void Draw()
     {
         // var squircle = new RoundedRectangle(500, 500, 200, 100, 10);
 
-        SDL.SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
-        var font = TTF.OpenFont("assets/fonts/DepartureMono-Regular.otf", 50);
-        var text_surface = TTF.RenderTextSolid(font, Text, (nuint)Text.Length, color);
-        var text_texture = SDL.CreateTextureFromSurface(renderer, text_surface);
-        SDL.RenderTexture(renderer, text_texture, nint.Zero, new SDL.FRect
+        SDL.RenderTexture(context.renderer, text_texture_ptr, nint.Zero, new SDL.FRect
         {
-            X = 100,
-            Y = 100,
-            W = 500,
-            H = 500
+            X = rect.X,
+            Y = rect.Y,
+            W = rect.Width,
+            H = rect.Height
         });
 
-        // SDL.DestroyTexture(text_texture);
-        // SDL.DestroySurface(text_surface);
 
 
-
-        TTF.CloseFont(font);
     }
+
+    ~Label()
+    {
+        SDL.DestroySurface(text_surface_ptr);
+        SDL.DestroyTexture(text_texture_ptr);
+    }
+
 }

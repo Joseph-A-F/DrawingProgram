@@ -87,7 +87,6 @@ public class Chunk
         nint old_target = SDL.GetRenderTarget(renderer);
         SDL.SetRenderTarget(renderer, texture_ptr);
 
-        // SDL_RenderReadPixels in SDL3 returns an SDL_Surface pointer
         nint surface = SDL.RenderReadPixels(renderer, new SDL.Rect
         {
             X = 0,

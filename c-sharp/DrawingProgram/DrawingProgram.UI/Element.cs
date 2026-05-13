@@ -257,3 +257,38 @@ TODO Physics parameters
 TODO Rebuilding Tree Signal 
 
 */
+
+
+/**
+Rethinking UI Structure:
+
+Element 
+
+
+    Margin either Fit or Fill
+    Padding percentage compared to content = 1.5 
+
+    anchor - center position of element and it's children 
+    position - center position of element itself 
+    content_rect - content
+    Padding - can squish 
+    margin_rect - margin  
+
+    Structure:
+    Element {
+        Margin{
+            Padding{
+                Content 
+            }
+            Children Elements{
+            }
+        }
+    }
+    
+    initialized with position = anchor
+
+
+
+
+
+*/

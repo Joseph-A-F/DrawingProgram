@@ -1,7 +1,7 @@
 namespace DrawingProgram.UI;
 
-public enum UIMargin
+public enum UISpace
 {
-    FitToScreen,
-    FitToContent
+    Fill,
+    Fit
 }

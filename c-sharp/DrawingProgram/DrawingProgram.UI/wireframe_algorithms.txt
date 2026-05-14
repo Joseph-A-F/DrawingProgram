@@ -1,0 +1,31 @@
+ - Element 
+    Padding.Update();
+    Margin.Update();
+ - Padding
+    Update():
+        If Element is supposed to fit 
+            Padding.FitToRect(Margin.ShapeRect)
+        if Element is supposed to fill and parent == null: Ie this is the root element
+            Padding.FitToRect(element.context.window.rect)
+        if the function is at this point, we're just handling the child positions now 
+        Calculating height for children that need to fill
+        height for fill = padding.height  
+        width for fill = padding.height  
+        if parent element is solid
+            height for fill -= parent.margin.height 
+            width for fill -= parent.margin.width 
+        for each child:
+            if child is supposed to fill:
+                height for fill -= child.margin.height 
+                width for fill -= child.margin.width
+        get start of position
+        get end of position 
+        time to place child padding
+        for each child:
+            child.padding.FitToRect(rect)
+            child.padding.SetPosition(tempo position)
+        
+    DebugDraw():
+        use red 
+ - Margin
+    Update():

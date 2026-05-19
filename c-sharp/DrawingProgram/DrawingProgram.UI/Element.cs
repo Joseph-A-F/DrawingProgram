@@ -75,6 +75,10 @@ public class Element : IEnumerable<Element>
         //  - fill padding to window 
         // If UIMargin is Fit, the child element paddings have to be fit as well
         // But Current Padding can be extended to fit the child paddings  
+        foreach (var child in Children)
+        {
+            child.Update();
+        }
         List<Padding> children_padding = new List<Padding>();
         List<Margin> children_margin = new List<Margin>();
         foreach (var child in Children)
@@ -82,7 +86,7 @@ public class Element : IEnumerable<Element>
             children_padding.Add(child.padding);
         }
         GetAllDescendantMargin(GetRoot(), children_margin);
-        padding.Update(this, children_padding.ToArray());
+        padding.Update(this);
         margin.Update(this, children_margin.ToArray());
 
     }
@@ -119,7 +123,7 @@ public class Element : IEnumerable<Element>
         // SDL.RenderLine(context.renderer, center.X - 10000, center.Y, center.X + 10000, center.Y);
         // SDL.RenderLine(context.renderer, center.X, center.Y - 10000, center.X, center.Y + 10000);
         padding.DebugDraw(this);
-        // margin.DebugDraw(this);
+        margin.DebugDraw(this);
     }
 
 
@@ -184,6 +188,7 @@ public class Element : IEnumerable<Element>
         this.padding.SetSpace(space);
         return this;
     }
+
 }
 
 public class Content

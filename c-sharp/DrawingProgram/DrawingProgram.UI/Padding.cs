@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using System.Numerics;
 using SDL3;
 
@@ -16,13 +17,13 @@ public class Padding
     Vector2 center;
     private bool solid = false;
 
-    public void Update(Element parent)
-    {
-        var no_children = new Padding[0];
-        Update(parent, no_children);
-    }
+    // public void Update(Element parent)
+    // {
+    // var no_children = new Padding[0];
+    // Update(parent, no_children);
+    // }
 
-    public void Update(Element element, Padding[] child_padding)
+    public void Update(Element element)
     {
         if (space == UISpace.Fit)
         {
@@ -33,6 +34,7 @@ public class Padding
         //     Padding.FitToRect(element.context.window.rect)
         if (space == UISpace.Fill && element.getParent() == null) // Root Element
         {
+            // System.Console.WriteLine("parent is null");
             SDL.GetWindowSize(element.context.window, out var width, out var height);
             RectangleF rect = new RectangleF
             {
@@ -45,7 +47,119 @@ public class Padding
             FitToRect(rect);
         }
         //
+        //calculate length of axis (just the fit elements for now)
+        var length_of_axis = 0;
+        var length_of_fit_axis = 0;
+        var length_for_fill_elements = 0;
+        var number_of_fill_elements = 0;
 
+        foreach (var child in element.Children)
+        {
+            if (child.padding.space == UISpace.Fit)
+            {
+                if (alignment == UIOrientation.Vertical)
+                {
+                    length_of_axis += (int)child.padding.rect.Height;
+                    length_of_fit_axis += (int)child.padding.rect.Height;
+                }
+                else
+                {
+                    length_of_axis += (int)child.padding.rect.Width;
+                    length_of_fit_axis += (int)child.padding.rect.Width;
+                }
+            }
+        }
+        if (solid || element.Children.Count() > 0)
+        {
+            if (alignment == UIOrientation.Vertical)
+            {
+                length_of_axis += (int)element.margin.shape_rect.Height;
+                length_of_fit_axis += (int)element.margin.shape_rect.Height;
+            }
+            else
+            {
+                length_of_axis += (int)element.margin.shape_rect.Width;
+                length_of_fit_axis += (int)element.margin.shape_rect.Width;
+            }
+        }
+        // length_for_fill_elements = length_of_axis - length_of_fit_axis;
+
+        Vector2 start = new Vector2();
+
+        if (alignment == UIOrientation.Vertical)
+        {
+            start.X = center.X;
+            start.Y = center.Y - length_of_axis / 2;
+
+        }
+        else
+        {
+            start.X = center.X - length_of_axis / 2;
+            start.Y = center.Y;
+        }
+        if (start.X < 0)
+        {
+            start.X = 0;
+        }
+        if (start.Y < 0)
+        {
+            start.Y = 0;
+        }
+
+        if (element.getParent() == null)
+        {
+            System.Console.WriteLine("\nlength of axis: {0}", length_of_axis.ToString());
+            System.Console.WriteLine("length of fit: {0}", length_of_fit_axis.ToString());
+            System.Console.WriteLine("length of fill: {0}", length_for_fill_elements.ToString());
+            System.Console.WriteLine("Vector start: {0}", start.ToString());
+            foreach (var child in element.Children)
+            {
+                System.Console.WriteLine("Child Padding: {0}", child.padding.ToString());
+            }
+        }
+
+        float offset = 0;
+        RectangleF new_parent_rect = new RectangleF(
+            rect.X,
+            rect.Y,
+            rect.Width,
+            rect.Height
+        );
+        foreach (var child in element.Children)
+        {
+            if (alignment == UIOrientation.Vertical)
+            {
+                Vector2 new_position = new Vector2(
+                    start.X,
+                    start.Y + offset + (child.padding.rect.Height / 2)
+                );
+
+                child.padding.SetPosition(new_position);
+                child.margin.shape_rect = child.padding.rect;
+                offset += child.padding.rect.Height;
+            }
+            if (alignment == UIOrientation.Horizontal)
+            {
+                Vector2 new_position = new Vector2(
+                    start.X + offset + (child.padding.rect.Height / 2),
+                    start.Y
+                );
+
+                child.margin.shape_rect = child.padding.rect;
+                child.padding.SetPosition(new_position);
+                offset += child.padding.rect.Width;
+            }
+            System.Console.WriteLine(offset);
+        }
+        foreach (var child in element.Children)
+        {
+            new_parent_rect.X = MathF.Min(new_parent_rect.X, child.padding.rect.X);
+            new_parent_rect.Y = MathF.Min(new_parent_rect.Y, child.padding.rect.Y);
+            new_parent_rect.Width = MathF.Max(new_parent_rect.Width, child.padding.rect.Width);
+            new_parent_rect.Height = MathF.Max(new_parent_rect.Height, child.padding.rect.Height);
+        }
+        rect = new_parent_rect;
+        //calculate the length of axis for the fill elements  
 
         // OLD IMPLEMENTATION
         // // if the function is at this point, we're just handling the child positions now 
@@ -310,6 +424,15 @@ public class Padding
         //     System.Console.WriteLine($"Temp Center Pos: {temp_center_pos}");
         // }
 
+    }
+
+
+    public void SetPosition(Vector2 new_position)
+    {
+        System.Console.WriteLine($"new positon: {new_position}");
+        rect.X += new_position.X - rect.Width / 2;
+        rect.Y += new_position.Y - rect.Height / 2;
+        center = new_position;
     }
 
     private void FitToRect(RectangleF rect)

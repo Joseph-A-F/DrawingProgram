@@ -7,9 +7,7 @@ namespace DrawingProgram.UI;
 
 public class Label : Element
 {
-
     public string Text { get; set; } = "";
-
     private nint text_texture_ptr;
     private nint text_surface_ptr;
     private SDL.Surface text_surface;
@@ -67,7 +65,7 @@ public class Label : Element
     {
         this.fontsize = size;
 
-        return SetText(text); ;
+        return SetText(text);
     }
 
     ~Label()

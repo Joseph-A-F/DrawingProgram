@@ -48,16 +48,28 @@ public class Margin
 
     public void Update(Element element, Margin[] margins)
     {
+        // Update shape rect position to center in padding 
+        shape_rect.X = element.padding.center.X - (shape_rect.Width / 2);
+        shape_rect.Y = element.padding.center.Y - (shape_rect.Height / 2);
+
+
         // if (this.isEmpty()) return;
         // System.Console.WriteLine($"updating with {margins.Count()} influences");
         RectangleF diff = new RectangleF();
-        diff.X = (shape_rect.X - actual_rect.X) / 5;
-        diff.Y = (shape_rect.Y - actual_rect.Y) / 5;
-        diff.Width = (shape_rect.Width - actual_rect.Width) / 12;
-        diff.Height = (shape_rect.Height - actual_rect.Height) / 12;
+        diff.X = (shape_rect.X - actual_rect.X) / 100;
+        diff.Y = (shape_rect.Y - actual_rect.Y) / 100;
+
+        diff.Width = (shape_rect.Width - actual_rect.Width) / 60;
+        diff.Height = (shape_rect.Height - actual_rect.Height) / 60;
         // System.Console.WriteLine(diff);
+        // if (diff.X > 0) velocity.X += 2;
+        // if (diff.X < 0) velocity.X += -2;
+        // if (diff.Y > 0) velocity.Y += 2;
+        // if (diff.Y < 0) velocity.Y += -2;
+        // if (Math.Abs(diff.Y) > 0) velocity.Y += 1;
         velocity.X += diff.X;
         velocity.Y += diff.Y;
+
         foreach (var margin in margins)
         {
             var repulsion = CalculateRepulsion(margin);
@@ -65,6 +77,9 @@ public class Margin
             // actual_rect.Width -= repulsion.Y / 6;
             // actual_rect.Height -= repulsion.X / 6;
         }
+
+        // velocity.X += acceleration.X;
+        // velocity.Y += acceleration.Y;
 
         actual_rect.X += velocity.X;
         actual_rect.Y += velocity.Y;
@@ -74,19 +89,20 @@ public class Margin
 
         if (actual_rect.X < 0)
         {
-            // velocity.X = -4;
+            velocity.X = -4;
             actual_rect.X = 0;
             velocity.X = 0;
         }
         if (actual_rect.Y < 0)
         {
-            // velocity.Y *= -1;
+            velocity.Y *= -1;
             actual_rect.Y = 0;
             velocity.Y = 0;
         }
-        velocity *= 0.2f;
-        actual_rect.Width -= velocity.X / 2;
-        actual_rect.Height -= velocity.Y / 2;
+        velocity *= 0.001f;
+        // acceleration *= 0.001f;
+        // actual_rect.Width -= velocity.X / 2;
+        // actual_rect.Height -= velocity.Y / 2;
 
     }
 
@@ -102,7 +118,7 @@ public class Margin
         float dy = (margin.actual_rect.Y - actual_rect.Y);
         double distance_squared = (dx * dx) + (dy * dy);
         if (distance_squared < 1.0) return new Vector2(0, .01f);
-        float strength = -10000.0f;
+        float strength = -100.0f;
         float force = (float)(strength / distance_squared);
 
         float distance = (float)Math.Sqrt(distance_squared);

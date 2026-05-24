@@ -11,7 +11,7 @@ public class Label : Element
     private nint text_texture_ptr;
     private nint text_surface_ptr;
     private SDL.Surface text_surface;
-    private int fontsize = 40;
+    private int fontsize = 20;
     private SDL.Color color = new SDL.Color
     {
         R = 255,
@@ -48,6 +48,9 @@ public class Label : Element
     public Label SetText(string text)
     {
         SDL.SetRenderDrawColor(context.renderer, 255, 255, 255, 255);
+        if (this.text_texture_ptr != nint.Zero) SDL.DestroyTexture(this.text_texture_ptr);
+        if (this.text_surface_ptr != nint.Zero) SDL.DestroySurface(this.text_surface_ptr);
+
         this.text = text;
         var font = TTF.OpenFont(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "fonts", "DepartureMono-Regular.otf"), fontsize);
         this.text_surface_ptr = TTF.RenderTextSolid(font, text, (nuint)text.Length, color);

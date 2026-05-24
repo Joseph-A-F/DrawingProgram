@@ -31,7 +31,6 @@ public class Chunk
         SDL.SetRenderTarget(renderer, nint.Zero);
     }
 
-    // New static method to load a chunk from a PNG file
     public static Chunk Load(nint renderer, string path)
     {
         if (renderer == nint.Zero)

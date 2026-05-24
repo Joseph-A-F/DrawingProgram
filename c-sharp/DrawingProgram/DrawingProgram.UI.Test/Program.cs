@@ -1,4 +1,5 @@
-﻿using System.Reflection.Emit;
+﻿using System.Drawing;
+using System.Reflection.Emit;
 using DrawingProgram;
 using DrawingProgram.UI;
 using SDL3;
@@ -34,42 +35,46 @@ public class UITest
 
     public Element BuildUI()
     {
-        return new Element(context)
-        .SetAlign(UIAlign.Center)
-        .Child(new Label(context).SetText("Test5")
-            .Child(new Label(context).SetText("Subchild"))
-            .Child(new Label(context).SetText("Subchild1"))
-            .Child(new Label(context).SetText("Subchild2"))
-            .Child(new Label(context).SetText("Subchild3"))
-            .Child(new Label(context).SetText("Subchild4"))
-        ).SpawnBelow();
+        // return new Element(context)
+        // .SetAlign(UIAlign.Center)
+        // .Child(new Label(context).SetText("Test5")
+        //     .Child(new Label(context).SetText("Subchild"))
+        //     .Child(new Label(context).SetText("Subchild1"))
+        //     .Child(new Label(context).SetText("Subchild2"))
+        //     .Child(new Label(context).SetText("Subchild3"))
+        //     .Child(new Label(context).SetText("Subchild4"))
+        // ).SpawnBelow();
         return new Element(context)
         .SetAlign(UIAlign.Center)
         .Child(new Clock(context))
-        .Child(new Label(context).SetText("Test").SetFontSize(40))
-        .Child(new Label(context).SetText("Test1"))
-        .Child(new Label(context).SetText("Test2"))
-        .Child(new Label(context).SetText("Test3"))
-        .Child(new Label(context).SetText("Test4"))
-        .Child(new Label(context).SetText("Test5")
-            .Child(new Label(context).SetText("Subchild"))
-            .Child(new Label(context).SetText("Subchild1"))
-            .Child(new Label(context).SetText("Subchild2"))
-            .Child(new Label(context).SetText("Subchild3"))
-            .Child(new Label(context).SetText("Subchild4"))
-        .Child(new Label(context).SetText("Subchild5"))
-        )
-        .Child(new Label(context).SetText("Test6"))
-        .Child(new Label(context).SetText("Test7"))
-        .Child(new Label(context).SetText("Test8"))
-        .Child(new Label(context).SetText("Test9"))
+        .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
+                .Child(new Element(context)
+                    .Child(new Label(context).SetText("Project Name"))
+                    .Child(new Label(context).SetText("  Layer 1"))
+                    .Child(new Label(context).SetText("  Layer 2"))
+                    .Child(new Label(context).SetText("  Layer 3"))
+                    .Child(new Label(context).SetText("  Layer 4"))
+                    .Child(new Label(context).SetText("  Layer 5"))
+                    .Child(new Label(context).SetText("  Layer 6"))
+                    .Child(new Label(context).SetText("  Layer 7"))
+                    .Child(new Label(context).SetText("  Layer 8"))
+                    .SetAlign(UIAlign.Left))
+                .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
+                    .Child(new Label(context).SetText("Brush"))
+                    .Child(new Label(context).SetText("Eraser"))
+                    .Child(new Label(context).SetText("Fill"))
+                    .Child(new Label(context).SetText("Test3"))
+                    .Child(new Label(context).SetText("Test4"))
+                    .Child(new Label(context).SetText("Test5"))
+                    .SetAlign(UIAlign.Right)))
         .SpawnBelow();
-        return new Label(context).SetText("Test5")
-            .Child(new Label(context).SetText("jkfs"))
-            .Child(new Label(context).SetText("fdksfjksdjkf"))
-            .Child(new Label(context).SetText("fdjsfjdf"))
-        .SpawnBelow();
+        // return new Label(context).SetText("Test5")
+        // .Child(new Label(context).SetText("jkfs"))
+        // .Child(new Label(context).SetText("fdksfjksdjkf"))
+        // .Child(new Label(context).SetText("fdjsfjdf"))
+        // .SpawnBelow();
     }
+
 
     public Element BuildUI2()
     {
@@ -91,7 +96,7 @@ public class UITest
         // .Child(new Label(context).SetText("Test8"))
         // .Child(new Label(context).SetText("Test9"))
         // .SpawnBelow();
-        return new Label(context).SetText("Test5")
+        return new Label(context).SetText("Test5").SetAlign(UIAlign.Center)
             .Child(new Label(context).SetText("jkfs"))
             .Child(new Label(context).SetText("fdksfjksdjkf"))
             .Child(new Label(context).SetText("fdjsfjdf"))
@@ -147,20 +152,24 @@ public class UITest
         SDL.RenderClear(renderer);
         // ui_tree.DebugPrintTree();
         Console.Clear();
-        ui_tree.DebugDraw();
         // ui_tree_2.DebugDraw();
-        foreach (var element in ui_tree)
+        // ui_tree_2.DebugDraw();
+        ui_tree.Measure();
+        ui_tree_2.Measure();
+        SDL.GetWindowSize(window, out int w, out int h);
+        ui_tree.Arrange(new RectangleF(0, 0, w, h));
+        // ui_tree_2.Arrange(new RectangleF(0, 0, w, h));
+        // ui_tree.DrawDebugDesireSize(renderer);
+        foreach (var child in ui_tree)
         {
-            element.DebugDraw();
-            element.Draw();
+            child.Draw();
+            // child.DebugDraw();
         }
-
-        foreach (var element in ui_tree_2)
+        foreach (var child in ui_tree_2)
         {
-            // element.DebugDraw();
-            // element.Draw();
+            // child.Draw();
+            // child.DebugDraw();
         }
-
         // var average_fps = frame_count / (uint)(SDL.GetTicks() - start_tick);
         // frame_count++;
         // System.Console.WriteLine(frame_count + " " + SDL.GetTicks());

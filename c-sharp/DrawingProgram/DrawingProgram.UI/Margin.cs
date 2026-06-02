@@ -77,6 +77,8 @@ public class Margin
             // actual_rect.Width -= repulsion.Y / 6;
             // actual_rect.Height -= repulsion.X / 6;
         }
+        // if (actual_rect.X < 0) velocity.X *= 4;
+        // if (actual_rect.Y < 0) velocity.Y *= 4;
 
         // velocity.X += acceleration.X;
         // velocity.Y += acceleration.Y;
@@ -87,20 +89,8 @@ public class Margin
         actual_rect.Height += diff.Height;
 
 
-        if (actual_rect.X < 0)
-        {
-            velocity.X = -4;
-            actual_rect.X = 0;
-            velocity.X = 0;
-        }
-        if (actual_rect.Y < 0)
-        {
-            velocity.Y *= -1;
-            actual_rect.Y = 0;
-            velocity.Y = 0;
-        }
+
         velocity *= 0.001f;
-        // acceleration *= 0.001f;
         // actual_rect.Width -= velocity.X / 2;
         // actual_rect.Height -= velocity.Y / 2;
 

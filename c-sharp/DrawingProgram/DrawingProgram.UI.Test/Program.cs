@@ -47,6 +47,7 @@ public class UITest
         return new Element(context)
         .SetAlign(UIAlign.Center)
         .Child(new Clock(context))
+        // .Child(new Clock(context))
         .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
                 .Child(new Element(context)
                     .Child(new Label(context).SetText("Project Name"))

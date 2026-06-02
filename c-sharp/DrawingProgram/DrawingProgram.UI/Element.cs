@@ -94,7 +94,7 @@ public class Element : IEnumerable<Element>
         List<Margin> children_margin = new List<Margin>();
         GetAllDescendantMargin(GetRoot(), children_margin);
         margin.Update(this, children_margin.ToArray());
-
+        content.Update(margin);
     }
 
     public virtual void Measure()
@@ -247,6 +247,7 @@ public class Element : IEnumerable<Element>
             }
             child.Arrange(child_bound, padding.alignment);
         }
+
     }
 
     private Element GetRoot()
@@ -334,7 +335,7 @@ public class Element : IEnumerable<Element>
     {
         var random = new Random();
         SDL.GetWindowSize(context.window, out var width, out var height);
-        this.margin.actual_rect.X = random.Next(0,width);
+        this.margin.actual_rect.X = random.Next(0, width);
         this.margin.actual_rect.Y = (float)(height);
         foreach (var child in Children)
         {
@@ -368,51 +369,3 @@ public class Element : IEnumerable<Element>
     }
 }
 
-public class Content
-{
-}
-
-/**
-Things to do:
-
-TODO Two rects content and margins 
-TODO Physics parameters 
-
-TODO Rebuilding Tree Signal 
-
-*/
-
-
-/**
-Rethinking UI Structure:
-
-Element 
-
-
-    Margin either Fit or Fill
-    Padding percentage compared to content = 1.5 
-
-    anchor - center position of element and it's children 
-    position - center position of element itself 
-    content_rect - content
-    Padding - can squish 
-    margin_rect - margin  
-
-    Structure:
-    Element {
-        Margin{
-            Padding{
-                Content 
-            }
-            Children Elements{
-            }
-        }
-    }
-    
-    initialized with position = anchor
-
-
-
-
-
-*/

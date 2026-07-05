@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Reflection.Emit;
 using DrawingProgram;
 using DrawingProgram.UI;
@@ -28,47 +28,49 @@ public class UITest
     private int frame_count;
     private Element ui_tree;
     private Element ui_tree_2;
+    // private RecycledList testCarousel;
 
     public UITest()
     {
     }
 
+
     public Element BuildUI()
     {
-        // return new Element(context)
-        // .SetAlign(UIAlign.Center)
-        // .Child(new Label(context).SetText("Test5")
-        //     .Child(new Label(context).SetText("Subchild"))
-        //     .Child(new Label(context).SetText("Subchild1"))
-        //     .Child(new Label(context).SetText("Subchild2"))
-        //     .Child(new Label(context).SetText("Subchild3"))
-        //     .Child(new Label(context).SetText("Subchild4"))
-        // ).SpawnBelow();
+        // testCarousel = new RecycledList(context);
+        // testCarousel.SetOrientation(UIOrientation.Vertical);
+        // testCarousel.SetSpace(UISpace.Fit); // Fill available space
+        // testCarousel.SetFitElementCount(10);
+        // testCarousel.SetAlign(UIAlign.Center);
+        // testCarousel.padding.SetSolid(true);
+
+
+        // testCarousel.ItemCount = 50000;
+        // testCarousel.ItemSize = 40f; 
+        // testCarousel.OnCreateElement = (ctx) => new Label(ctx);
+        // testCarousel.OnUpdateElement = (element, index) => 
+        // {
+        //     if (element is Label label)
+        //     {
+        //         label.SetText($"Carousel Item {index}");
+        //     }
+        // };
+
         return new Element(context)
-        .SetAlign(UIAlign.Center)
-        .Child(new Clock(context))
-        // .Child(new Clock(context))
-        .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
-                .Child(new Element(context)
-                    .Child(new Label(context).SetText("Project Name"))
-                    .Child(new Label(context).SetText("  Layer 1"))
-                    .Child(new Label(context).SetText("  Layer 2"))
-                    .Child(new Label(context).SetText("  Layer 3"))
-                    .Child(new Label(context).SetText("  Layer 4"))
-                    .Child(new Label(context).SetText("  Layer 5"))
-                    .Child(new Label(context).SetText("  Layer 6"))
-                    .Child(new Label(context).SetText("  Layer 7"))
-                    .Child(new Label(context).SetText("  Layer 8"))
-                    .SetAlign(UIAlign.Left))
-                .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
-                    .Child(new Label(context).SetText("Brush"))
-                    .Child(new Label(context).SetText("Eraser"))
-                    .Child(new Label(context).SetText("Fill"))
-                    .Child(new Label(context).SetText("Test3"))
-                    .Child(new Label(context).SetText("Test4"))
-                    .Child(new Label(context).SetText("Test5"))
-                    .SetAlign(UIAlign.Right)))
-        .SpawnBelow();
+            .SetAlign(UIAlign.Center)
+            .SetSpace(UISpace.Fill)
+            .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
+                        .Child(new Element(context)
+                        .Child(new Clock(context))
+                        .Child(new FPSTicker(context))
+                        .Child(new Label(context).SetText("Project Name"))
+                            .SetAlign(UIAlign.Left))
+                    .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
+                        .Child(new Label(context).SetText("Brush"))
+                        .Child(new Label(context).SetText("Eraser"))
+                        .Child(new Label(context).SetText("Fill"))
+                        .SetAlign(UIAlign.Right)))
+            .SpawnBelow();
         // return new Label(context).SetText("Test5")
         // .Child(new Label(context).SetText("jkfs"))
         // .Child(new Label(context).SetText("fdksfjksdjkf"))
@@ -108,7 +110,8 @@ public class UITest
 
     internal void Start()
     {
-        SDLWindowConfigurationHelper.LoadWindowConfiguration(out nint window, out nint renderer);
+        SDLWindowConfigurationHelper.LoadWindowConfiguration(out nint window,
+                                                             out nint renderer);
         this.window = window;
         this.renderer = renderer;
         this.context = new Context(
@@ -118,7 +121,7 @@ public class UITest
         this.start_tick = SDL.GetTicks();
         this.frame_count = 0;
         this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
-        this.ui_tree_2 = BuildUI2(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
+        // this.ui_tree_2 = BuildUI2(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
         while (running)
         {
             Loop(renderer);
@@ -143,12 +146,16 @@ public class UITest
                 if (sdl_event.User.Code == 444)
                 {
                     ui_tree = BuildUI();
-                    ui_tree_2 = BuildUI2();
+                    // ui_tree_2 = BuildUI2();
                 }
+            }
+            if (type == (uint)SDL.EventType.MouseWheel)
+            {
+                // testCarousel?.Scroll(-sdl_event.Wheel.Y * 30);
             }
         }
         ui_tree.Update();
-        ui_tree_2.Update();
+        // ui_tree_2.Update();
         SDL.SetRenderDrawColor(renderer, 255 / 5, 255 / 5, 255 / 5, 255);
         SDL.RenderClear(renderer);
         // ui_tree.DebugPrintTree();
@@ -156,21 +163,21 @@ public class UITest
         // ui_tree_2.DebugDraw();
         // ui_tree_2.DebugDraw();
         ui_tree.Measure();
-        ui_tree_2.Measure();
+        // ui_tree_2.Measure();
         SDL.GetWindowSize(window, out int w, out int h);
         ui_tree.Arrange(new RectangleF(0, 0, w, h));
         // ui_tree_2.Arrange(new RectangleF(0, 0, w, h));
         // ui_tree.DrawDebugDesireSize(renderer);
         foreach (var child in ui_tree)
         {
+            child.DebugDraw();
             child.Draw();
-            // child.DebugDraw();
         }
-        foreach (var child in ui_tree_2)
-        {
+        // foreach (var child in ui_tree_2)
+        // {
             // child.Draw();
             // child.DebugDraw();
-        }
+        // }
         // var average_fps = frame_count / (uint)(SDL.GetTicks() - start_tick);
         // frame_count++;
         // System.Console.WriteLine(frame_count + " " + SDL.GetTicks());

@@ -7,8 +7,8 @@ public class Clock : Label
 {
     public Clock(Context context) : base(context)
     {
-        DateTime now = DateTime.Now;
         SetFontSize(15);
+        DateTime now = DateTime.Now;
         SetText(now.ToString("F"));
     }
 

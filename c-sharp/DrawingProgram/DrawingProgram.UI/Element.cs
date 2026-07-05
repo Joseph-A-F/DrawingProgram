@@ -6,6 +6,7 @@ using SDL3;
 
 namespace DrawingProgram.UI;
 
+
 public class Element : IEnumerable<Element>
 {
     public Context context;
@@ -14,7 +15,7 @@ public class Element : IEnumerable<Element>
     public Layout padding;
     public Margin margin;
     public Content content;
-    private Vector2 desired_size;
+    public Vector2 desired_size;
 
     public List<Element> Children { get; set; } = new List<Element>();
 
@@ -36,7 +37,7 @@ public class Element : IEnumerable<Element>
         return this;
     }
 
-    private void SetParent(Element element)
+    internal void SetParent(Element element)
     {
         this.parent = element;
         // throw new NotImplementedException();
@@ -334,6 +335,7 @@ public class Element : IEnumerable<Element>
     public Element SpawnBelow()
     {
         var random = new Random();
+        // this.margin.AddVelocity(0, 1000);
         SDL.GetWindowSize(context.window, out var width, out var height);
         this.margin.actual_rect.X = random.Next(0, width);
         this.margin.actual_rect.Y = (float)(height);

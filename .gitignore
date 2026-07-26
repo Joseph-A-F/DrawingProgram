@@ -858,3 +858,7 @@ c-sharp/DrawingProgram/DrawingProgram.UI/bin/Debug/net10.0/Assets/fonts/Departur
 c-sharp/DrawingProgram/DrawingProgram/.DS_Store
 .gitignore
 c-sharp/DrawingProgram/DrawingProgram.UI/document_1016_UI_wireframe_002.png
+c-sharp/DrawingProgram/DrawingProgram.File/obj/Debug/net10.0/DrawingProgram.File.csproj.AssemblyReference.cache
+c-sharp/DrawingProgram/DrawingProgram.File/obj/DrawingProgram.File.csproj.nuget.dgspec.json
+c-sharp/DrawingProgram/DrawingProgram.File/obj/project.assets.json
+c-sharp/DrawingProgram/DrawingProgram.File/obj/project.nuget.cache

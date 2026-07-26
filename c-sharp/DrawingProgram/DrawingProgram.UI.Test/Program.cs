@@ -56,20 +56,36 @@ public class UITest
         //     }
         // };
 
+
+        // return new Element(context)
+        //     .Child(new RecycledElement(context)
+        //     .SetOnCreateElement((context) => new Label(context))
+        //     .SetOnUpdateElement((element, index) => 
+        //     {
+        //         if (element is Label label)
+        //         {
+        //             label.SetText($"Recycled Element {index}");
+        //         }
+        //     }))
+        // .SpawnBelow();
+
         return new Element(context)
-            .SetAlign(UIAlign.Center)
-            .SetSpace(UISpace.Fill)
+            // .SetSpace(UISpace.Fill)
             .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
-                        .Child(new Element(context)
-                        .Child(new Clock(context))
+                    .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
                         .Child(new FPSTicker(context))
                         .Child(new Label(context).SetText("Project Name"))
+                        .SetSpace(UISpace.Fill)
                             .SetAlign(UIAlign.Left))
                     .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
-                        .Child(new Label(context).SetText("Brush"))
-                        .Child(new Label(context).SetText("Eraser"))
-                        .Child(new Label(context).SetText("Fill"))
-                        .SetAlign(UIAlign.Right)))
+                        .Child(new Label(context).SetText("Brush").SetClickAction(() => { Console.WriteLine("Brush Clicked!"); }))
+                        .Child(new Label(context).SetText("Eraser").SetClickAction(() => { Console.WriteLine("Eraser Clicked!"); }))
+                        .Child(new Label(context).SetText("Fill").SetClickAction(() => { Console.WriteLine("Fill Clicked!"); }))
+                        .SetSpace(UISpace.Fill)
+                        .SetAlign(UIAlign.Right))
+                    )
+            .SetClickAction(() => { Console.WriteLine("Element Clicked!"); })
+            .SetSpace(UISpace.Fill)
             .SpawnBelow();
         // return new Label(context).SetText("Test5")
         // .Child(new Label(context).SetText("jkfs"))
@@ -149,10 +165,7 @@ public class UITest
                     // ui_tree_2 = BuildUI2();
                 }
             }
-            if (type == (uint)SDL.EventType.MouseWheel)
-            {
-                // testCarousel?.Scroll(-sdl_event.Wheel.Y * 30);
-            }
+            ui_tree.HandleEvent(sdl_event);
         }
         ui_tree.Update();
         // ui_tree_2.Update();

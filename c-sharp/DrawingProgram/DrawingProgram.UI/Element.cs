@@ -19,6 +19,8 @@ public class Element : IEnumerable<Element>
 
     public List<Element> Children { get; set; } = new List<Element>();
 
+    public Action? ClickAction { get; set; }
+
     public Element(Context context)
     {
         this.context = context;
@@ -368,6 +370,52 @@ public class Element : IEnumerable<Element>
 
         // SDL.RenderLine(element.context.renderer, center.X - 10000, center.Y, center.X + 10000, center.Y);
         // SDL.RenderLine(element.context.renderer, center.X, center.Y - 10000, center.X, center.Y + 10000);
+    }
+
+    /*
+
+    */
+    public void HandleEvent(SDL.Event sdl_event)
+    {
+        // if event isnot mouse related, return 
+        if (sdl_event.Type != (uint)SDL.EventType.MouseMotion && 
+            sdl_event.Type != (uint)SDL.EventType.MouseButtonDown &&
+            sdl_event.Type != (uint)SDL.EventType.MouseButtonUp)
+        {
+            return;
+        }
+        // if mouse doesn't intersect with margin, return 
+        var mouse_position = SDL.GetMouseState(out var mouse_x, out var mouse_y);
+        if (!padding.rect.Contains(mouse_x, mouse_y)) return;
+        
+
+        // if mouse click, check to see if it intersects with this element margin,
+            // if solid, call click function, if it exists, return 
+            // if has children, call HandleEvent on children, return
+        if (sdl_event.Type == (uint)SDL.EventType.MouseButtonDown)
+        {
+            if (margin.actual_rect.Contains(mouse_x, mouse_y) && padding.solid)
+            {
+                if (ClickAction != null)
+                {
+                    ClickAction.Invoke();
+                    return;
+                }
+                Console.WriteLine("No Action");
+            }
+            foreach (var child in Children)
+            {
+                child.HandleEvent(sdl_event);
+            }
+        }
+        
+
+    }
+
+    public Element SetClickAction(Action value)
+    {
+        this.ClickAction = value;
+        return this;
     }
 }
 

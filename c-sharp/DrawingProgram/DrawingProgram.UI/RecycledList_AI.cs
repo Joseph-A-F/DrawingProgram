@@ -247,7 +247,7 @@ public class RecycledList_AI : Element
         }
     }
 
-    public RecycledList SetFitElementCount(int v)
+    public RecycledList_AI SetFitElementCount(int v)
     {
         this.FitElementCount = v;
         return this;

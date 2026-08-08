@@ -4,5 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-imgui-sdl3 = "0.5.2"
-sdl3 = "0.18.0"
+dioxus-devtools = "0.7.10"
+egui-sdl3 = "0.4.0"
+json = "0.12.4"
+sdl3 = {version="0.18.4", features = ["build-from-source-static"]}
+subsecond = "0.7.10"

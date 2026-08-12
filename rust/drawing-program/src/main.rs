@@ -1,73 +1,21 @@
-use egui_sdl3::egui_glow::glow;
-use json::object;
-use sdl3::*;
+use crate::drawing_canvas::DrawingCanvas;
+use crate::drawing_file::DrawingFile;
+pub(crate) use crate::window_config::*;
+use dear_imgui_rs::Context;
+use dear_imgui_sdl3::Sdl3RendererBackend;
+use sdl3::keyboard::Scancode::Cancel;
 use sdl3::{event::Event, pixels::Color, video::Window};
 use std::io::Write;
 use std::{fs::File, io::Read, sync::Arc, time::Duration};
 
+mod drawing_canvas;
+mod drawing_file;
+mod window_config;
 ///
-/// TODO Framework for both dev and user ui elements 
-/// TODO Drawing with single chunk 
-/// TODO Infinite Chunks 
-/// 
-
-
-/// Window Config
-const WINDOW_CONFIG_PATH: &str = "window_config.json";
-fn window_load(window: &mut sdl3::video::Window) {
-    if File::open(WINDOW_CONFIG_PATH).is_err() {
-        File::create_new(WINDOW_CONFIG_PATH).expect("window_config.txt creation failed.");
-        return;
-    }
-
-    let mut window_config_file = File::open(WINDOW_CONFIG_PATH).unwrap();
-    let mut buf = &mut String::new();
-
-    window_config_file
-        .read_to_string(buf)
-        .expect("Failed to read to buffer");
-
-    let window_json = json::parse(buf);
-    if window_json.is_ok() {
-        let window_json_value = window_json.unwrap();
-
-        let x = window_json_value["x"].as_i32().unwrap();
-        let y = window_json_value["y"].as_i32().unwrap();
-
-        let width = window_json_value["width"].as_u32().unwrap();
-        let height = window_json_value["height"].as_u32().unwrap();
-
-        window.set_position(
-            sdl3::video::WindowPos::Positioned(x),
-            sdl3::video::WindowPos::Positioned(y),
-        );
-        window.set_size(width, height);
-        return;
-    } else {
-        window.set_position(
-            sdl3::video::WindowPos::Centered,
-            sdl3::video::WindowPos::Centered,
-        );
-    }
-    println!("window read failed.");
-}
-
-fn window_save(window: &sdl3::video::Window) {
-    let (x, y) = window.position();
-    let (width, height) = window.size();
-
-    let mut window_config_object = json::object! {
-        x:x,
-        y:y,
-        width:width,
-        height:height
-    };
-
-    let buffer = json::stringify(window_config_object);
-    let mut window_file_out = File::create(WINDOW_CONFIG_PATH).unwrap();
-    std::write!(window_file_out, "{}", buffer);
-    println!("saving window_config {}", buffer);
-}
+/// TODO Framework for both dev and user ui elements
+/// TODO Drawing with single chunk
+/// TODO Infinite Chunks
+///
 
 /// # Drawing Program
 ///
@@ -81,15 +29,18 @@ pub struct DrawingProgram {
     window: sdl3::video::Window,
     event_pump: sdl3::EventPump,
     // UI
-    egui: egui_sdl3::EguiGlow,
+    imgui: Context,
     // Drawing Canvas
-    // Persistent Configuration State
+    drawing_file: DrawingFile,
+    ui_renderer_backend: Sdl3RendererBackend,
 }
 
 impl DrawingProgram {
     fn default() -> Self {
         let sdl_context = sdl3::init().unwrap();
         let video_subsystem = sdl_context.video().unwrap();
+
+        let mut imgui = Context::create();
 
         let mut window = video_subsystem
             .window("Drawing Program Rs", 800, 800)
@@ -103,14 +54,6 @@ impl DrawingProgram {
 
         window.gl_make_current(&gl_ctx).unwrap();
 
-        let glow_ctx = Arc::new(unsafe {
-            glow::Context::from_loader_function(|name| {
-                video_subsystem
-                    .gl_get_proc_address(name)
-                    .map_or(std::ptr::null(), |v| v as *const _)
-            })
-        });
-
         let mut sdl_canvas = window.clone().into_canvas();
 
         sdl_canvas.set_draw_color(Color::RGB(0, 255, 255));
@@ -119,17 +62,20 @@ impl DrawingProgram {
 
         let event_pump = sdl_context.event_pump().unwrap();
 
-        let egui = egui_sdl3::EguiGlow::new(&window, glow_ctx, None, false);
-
+        let test_file = DrawingFile::default();
+        let mut ui_renderer_backend =
+            unsafe { Sdl3RendererBackend::init(&mut imgui, &window, &sdl_canvas).unwrap() };
         Self {
             running: false,
             //
-            egui,
             sdl_context,
             video_subsystem,
             window,
             sdl_canvas,
             event_pump,
+            imgui,
+            drawing_file: test_file,
+            ui_renderer_backend,
         }
     }
 
@@ -145,9 +91,13 @@ impl DrawingProgram {
     /// Per Frame
     fn render(&mut self) {
         subsecond::call(|| {
-            self.sdl_canvas.set_draw_color(Color::RGB(0, 0, 0));
-            self.sdl_canvas.clear();
             for event in self.event_pump.poll_iter() {
+                let event_ll = event.to_ll();
+                if event_ll.is_some() {
+                    let _ = self
+                        .ui_renderer_backend
+                        .process_event(&mut self.imgui, &event_ll.unwrap());
+                }
                 match event {
                     Event::Quit { .. } => {
                         self.running = false;
@@ -155,15 +105,41 @@ impl DrawingProgram {
                     _ => {}
                 }
             }
+
+            self.sdl_canvas.set_draw_color(Color::RGB(155, 155, 155));
+            self.sdl_canvas.clear();
+
+            // UI DRAW
+            self.ui_renderer_backend.new_frame(&mut self.imgui);
+            let ui = self.imgui.frame();
+            // Define UI here
+            draw_file_ui(ui, &mut self.drawing_file);
+            let pending_ui_frame = self.imgui.render();
+            self.ui_renderer_backend
+                .render(pending_ui_frame, &self.sdl_canvas);
+
             self.sdl_canvas.present();
             ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60));
+            self.window.gl_swap_window();
         });
     }
 
-    fn close(&self) {
+    fn close(&mut self) {
         println!("Closing..");
+
         window_save(&self.window);
     }
+}
+
+fn draw_file_ui(ui: &mut dear_imgui_rs::Ui, file: &mut DrawingFile) {
+    ui.window(file.name.clone())
+        .size([100.0, 100.0], dear_imgui_rs::Condition::FirstUseEver)
+        .build(|| {
+            ui.text(format!(
+                "position: {},{}",
+                file.position[0], file.position[1]
+            ));
+        });
 }
 
 fn main() {

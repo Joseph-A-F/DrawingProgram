@@ -7,3 +7,7 @@ rust/drawing-program/target-ra/debug/*
 c-sharp/DrawingProgram/default_project/layer1
 c-sharp/DrawingProgram/DrawingProgram.UI/obj/*
 
+rust/drawing-program/target/*
+rust/drawing-program/target-ra/*
+rust/drawing-program/.DS_Store
+rust/.DS_Store

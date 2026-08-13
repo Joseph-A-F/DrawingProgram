@@ -11,14 +11,12 @@ use std::{fs::File, io::Read, sync::Arc, time::Duration};
 mod drawing_canvas;
 mod drawing_file;
 mod window_config;
-///
-/// TODO Framework for both dev and user ui elements
-/// TODO Drawing with single chunk
-/// TODO Infinite Chunks
-///
+
+// TODO Framework for both dev and user ui elements
+// TODO Drawing with single chunk
+// TODO Infinite Chunks
 
 /// # Drawing Program
-///
 pub struct DrawingProgram {
     /// for process loop
     running: bool,
@@ -43,7 +41,7 @@ impl DrawingProgram {
         let mut imgui = Context::create();
 
         let mut window = video_subsystem
-            .window("Drawing Program Rs", 800, 800)
+            .window("Drawing Program", 800, 800)
             .resizable()
             .position_centered()
             .build()
@@ -131,17 +129,63 @@ impl DrawingProgram {
     }
 }
 
+/// .Function to draw window for file information
 fn draw_file_ui(ui: &mut dear_imgui_rs::Ui, file: &mut DrawingFile) {
-    ui.window(file.name.clone())
+    let window = ui
+        .window(file.name.clone())
         .size([100.0, 100.0], dear_imgui_rs::Condition::FirstUseEver)
         .build(|| {
             ui.text(format!(
                 "position: {},{}",
                 file.position[0], file.position[1]
             ));
+            // ui.color_picker4("label", &mut file.color);
+            // ui.text(format!("path: {}", file.path));
+            ui.text(format!("zoom: {}", file.zoom));
+            ui.separator();
+            // ui.text("Layers");
+            // ui.text(" .....");
+            // ui.group(|| {
+            //     for (index, layer) in file.layers.iter().enumerate() {
+            //         // ui.separator();
+            //         // if ui
+            //         //     .tree_node_config(format!("Layer {}", index))
+            //         //     .opened(true, dear_imgui_rs::Condition::FirstUseEver)
+            //         //     .push()
+            //         //     .is_some()
+            //         // {
+            //         //     if layer.selected {}
+            //         //     ui.text("text");
+            //         // };
+            //         ui.button_config(format!("Layer {}", index)).build();
+            //     }
+            // });
+            ui.list_box_config("Layers").build(ui, || {
+                for (index, layer) in file.layers.iter_mut().enumerate() {
+                    // ui.separator();
+                    // if ui
+                    //     .tree_node_config(format!("Layer {}", index))
+                    //     .opened(true, dear_imgui_rs::Condition::FirstUseEver)
+                    //     .push()
+                    //     .is_some()
+                    // {
+                    //     if layer.selected {}
+                    //     ui.text("text");
+                    // };
+                    // println!("{}", layer.selected);
+                    let layer_selector = ui
+                        .selectable_config(format!("Layer {}", index))
+                        .selected(layer.selected);
+                    if layer_selector.build() {
+                        layer.selected = !layer.selected;
+                        // println!("{}", layer.selected);
+                    }
+                }
+            })
         });
 }
 
+// Entry point to program
 fn main() {
     dioxus_devtools::connect_subsecond();
     let mut program = DrawingProgram::default();

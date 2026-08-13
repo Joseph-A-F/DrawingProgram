@@ -1,7 +1,8 @@
-pub struct DrawingCanvas {}
+pub struct DrawingCanvas {
+    pub selected: bool,
+}
 impl DrawingCanvas {
-    pub(crate) fn default() -> DrawingCanvas {
-        return Self {};
+    pub fn default() -> DrawingCanvas {
+        return Self { selected: false };
     }
 }
-pub mod drawing_canvas {}

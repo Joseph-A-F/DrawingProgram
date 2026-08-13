@@ -11,3 +11,4 @@ rust/drawing-program/target/*
 rust/drawing-program/target-ra/*
 rust/drawing-program/.DS_Store
 rust/.DS_Store
+rust/drawing-program/imgui.ini

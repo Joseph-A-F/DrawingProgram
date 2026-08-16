@@ -1,7 +1,13 @@
 use std::collections::HashMap;
 
 use dear_imgui_rs::TextureFormat::RGBA32;
-use sdl3::{gpu::Texture, pixels::PixelFormat, render::TextureCreator, video::WindowContext};
+use sdl3::{
+    gpu::Texture,
+    pixels::{Color, PixelFormat},
+    rect::Rect,
+    render::{FRect, TextureCreator},
+    video::WindowContext,
+};
 
 ///
 /// # Drawing Canvas
@@ -9,7 +15,7 @@ use sdl3::{gpu::Texture, pixels::PixelFormat, render::TextureCreator, video::Win
 ///  - Chunk Class
 ///     - children only either 0 or 4
 ///     -
-///
+/// TODO preview chunk wireframes
 ///
 
 pub struct Chunk<'a> {
@@ -19,16 +25,37 @@ pub struct Chunk<'a> {
 }
 
 impl<'a> Chunk<'a> {
-    fn new(texture_creator: &'a TextureCreator<WindowContext>) -> Self {
-        let texture = texture_creator
+    fn new(
+        sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>,
+        texture_creator: &'a TextureCreator<WindowContext>,
+    ) -> Self {
+        let mut texture = texture_creator
             .create_texture_target(PixelFormat::RGBA32, 800, 800)
             .expect("texture generation failed.");
-
+        sdl_canvas.with_texture_canvas(&mut texture, |canvas| {
+            canvas.set_draw_color(Color::WHITE);
+            canvas.clear();
+        });
         Self {
             position: [0, 0],
             size: 800,
             texture,
         }
+    }
+
+    fn render(
+        &self,
+        position: [i32; 2],
+        zoom: i16,
+        sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>,
+    ) {
+        let dest: Option<FRect> = Some(FRect::new(
+            (self.position[0] + position[0]) as f32,
+            (self.position[1] - position[1]) as f32,
+            self.size as f32,
+            self.size as f32,
+        ));
+        sdl_canvas.copy(&self.texture, None, dest);
     }
 }
 
@@ -41,15 +68,29 @@ impl<'a> DrawingCanvas<'a> {
     //     return Self { selected: false };
     // }
 
-    pub fn new(texture_creator: &'a sdl3::render::TextureCreator<WindowContext>) -> Self {
+    pub fn new(
+        sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>,
+        texture_creator: &'a sdl3::render::TextureCreator<WindowContext>,
+    ) -> Self {
         let mut chunks: HashMap<[i32; 2], Chunk> = HashMap::new();
         chunks
             .entry([0, 0])
-            .insert_entry(Chunk::new(&texture_creator));
+            .insert_entry(Chunk::new(sdl_canvas, &texture_creator));
         return Self {
             selected: false,
             chunks: chunks,
         };
+    }
+
+    pub fn render(
+        &self,
+        position: [i32; 2],
+        zoom: i16,
+        sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>,
+    ) {
+        for (key, layer) in self.chunks.iter() {
+            layer.render(position, zoom, sdl_canvas);
+        }
     }
 
     // TODO size func

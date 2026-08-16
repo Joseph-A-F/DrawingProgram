@@ -1,4 +1,9 @@
-use sdl3::video::WindowContext;
+use sdl3::{
+    event::Event,
+    keyboard::{Keycode, Scancode::R},
+    mouse::MouseState,
+    video::WindowContext,
+};
 
 use crate::drawing_canvas::DrawingCanvas;
 
@@ -14,7 +19,7 @@ pub struct DrawingFile<'a> {
     /// Layers of the drawing
     pub layers: Vec<DrawingCanvas<'a>>,
     /// Runtime position of the canvas from the viewport
-    pub position: [i128; 2],
+    pub position: [i32; 2],
     /// viewport zoom
     /// - 0 should be the zoom where each chunk is precisely 800x800.
     pub zoom: i16,
@@ -40,8 +45,11 @@ impl<'a> DrawingFile<'a> {
     //     }
     // }
 
-    pub fn new(texture_creator: &'a sdl3::render::TextureCreator<WindowContext>) -> Self {
-        let mut layer_zero = DrawingCanvas::new(texture_creator);
+    pub fn new(
+        sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>,
+        texture_creator: &'a sdl3::render::TextureCreator<WindowContext>,
+    ) -> Self {
+        let mut layer_zero = DrawingCanvas::new(sdl_canvas, texture_creator);
         layer_zero.selected = true;
         // let mut layer_two = DrawingCanvas::default();
         // let mut layer_three = DrawingCanvas::default();
@@ -53,6 +61,68 @@ impl<'a> DrawingFile<'a> {
             position: [0, 0],
             zoom: 0,
             chunk_wireframe: false,
+        }
+    }
+
+    pub fn render(&self, sdl_canvas: &mut sdl3::render::Canvas<sdl3::video::Window>) {
+        for layer in self.layers.iter() {
+            layer.render(self.position, self.zoom, sdl_canvas);
+        }
+    }
+
+    pub fn process_event(&mut self, event: sdl3::event::Event) {
+        match event {
+            Event::KeyDown {
+                timestamp,
+                window_id,
+                keycode,
+                scancode,
+                keymod,
+                repeat,
+                which,
+                raw,
+            } => match keycode.unwrap() {
+                Keycode::R => {
+                    self.position[0] = 0;
+                    self.position[1] = 0;
+                }
+                _ => {}
+            },
+            Event::MouseMotion {
+                mousestate,
+                timestamp,
+                window_id,
+                which,
+                x,
+                y,
+                xrel,
+                yrel,
+            } => {
+                if mousestate.middle() || mousestate.right() {
+                    self.position[0] += xrel as i32;
+                    self.position[1] -= yrel as i32;
+                }
+            }
+            Event::MouseWheel {
+                timestamp,
+                window_id,
+                which,
+                x,
+                y,
+                direction,
+                mouse_x,
+                mouse_y,
+                integer_x,
+                integer_y,
+            } => {
+                println!(
+                    "mouse wheel {} {} {} {} {} {}",
+                    x, y, mouse_x, mouse_y, integer_x, integer_y
+                );
+                self.position[0] += x as i32;
+                self.position[1] += y as i32;
+            }
+            _ => {}
         }
     }
 }

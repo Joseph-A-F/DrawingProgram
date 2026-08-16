@@ -63,7 +63,7 @@ impl<'a> DrawingProgram<'a> {
             unsafe { Sdl3RendererBackend::init(&mut imgui, &window, &sdl_canvas).unwrap() };
 
         // Initializing File
-        let test_file = DrawingFile::new(&texture_creator);
+        let test_file = DrawingFile::new(&mut sdl_canvas, &texture_creator);
         let brush = Brush::default();
         Self {
             running: false,
@@ -101,18 +101,23 @@ impl<'a> DrawingProgram<'a> {
                         .ui_renderer_backend
                         .process_event(&mut self.imgui, &event_ll.unwrap());
                 }
+                println!("{}", imgui_ate_event);
                 match event {
                     Event::Quit { .. } => {
                         self.running = false;
                     }
-                    _ => {}
+                    _ => {
+                        self.drawing_file.process_event(event);
+                        // if !imgui_ate_event {
+                        // };
+                    }
                 }
             }
 
             self.sdl_canvas.set_draw_color(Color::RGB(155, 155, 155));
             self.sdl_canvas.clear();
             // CANVAS DRAW
-
+            self.drawing_file.render(&mut self.sdl_canvas);
 
             // UI DRAW
             self.ui_renderer_backend.new_frame(&mut self.imgui);

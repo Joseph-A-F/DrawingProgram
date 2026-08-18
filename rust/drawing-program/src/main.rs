@@ -1,6 +1,5 @@
 use crate::brush::Brush;
-use crate::drawing_canvas::DrawingCanvas;
-use crate::drawing_file::DrawingFile;
+use crate::canvas::DrawingFile;
 pub(crate) use crate::window_config::*;
 use dear_imgui_rs::Condition::FirstUseEver;
 use dear_imgui_rs::Context;
@@ -15,9 +14,11 @@ use std::io::Write;
 use std::{fs::File, io::Read, sync::Arc, time::Duration};
 
 pub mod brush;
-pub mod drawing_canvas;
-pub mod drawing_file;
+pub mod canvas;
+// pub mod drawing_file;
+pub mod misc;
 pub mod window_config;
+
 // DONE Framework for both dev and user ui elements
 // TODO Drawing with single chunk
 // TODO Infinite Chunks
@@ -56,6 +57,7 @@ impl<'a> DrawingProgram<'a> {
         sdl_canvas.set_draw_color(Color::RGB(0, 255, 255));
         sdl_canvas.clear();
         sdl_canvas.present();
+
         let mut imgui = Context::create();
         let event_pump = sdl_context.event_pump().unwrap();
 
@@ -64,7 +66,8 @@ impl<'a> DrawingProgram<'a> {
 
         // Initializing File
         let test_file = DrawingFile::new(&mut sdl_canvas, &texture_creator);
-        let brush = Brush::default();
+        let brush = Brush::new();
+
         Self {
             running: false,
             //
@@ -101,7 +104,7 @@ impl<'a> DrawingProgram<'a> {
                         .ui_renderer_backend
                         .process_event(&mut self.imgui, &event_ll.unwrap());
                 }
-                println!("{}", imgui_ate_event);
+                // println!("{}", imgui_ate_event);
                 match event {
                     Event::Quit { .. } => {
                         self.running = false;

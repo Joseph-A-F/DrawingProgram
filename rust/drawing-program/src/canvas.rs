@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use dear_imgui_rs::Condition::FirstUseEver;
 use sdl3::{
     pixels::{Color, PixelFormat},
     render::{FRect, TextureCreator},
@@ -154,7 +155,7 @@ impl<'a> DrawingFile<'a> {
         }
     }
 
-    pub fn process_event(&mut self, event: sdl3::event::Event) {
+    pub fn process_event(&mut self, event: &sdl3::event::Event) {
         match event {
             Event::KeyDown {
                 timestamp,
@@ -169,6 +170,7 @@ impl<'a> DrawingFile<'a> {
                 Keycode::R => {
                     self.position[0] = 0;
                     self.position[1] = 0;
+                    self.zoom = 1;
                 }
                 _ => {}
             },
@@ -183,8 +185,8 @@ impl<'a> DrawingFile<'a> {
                 yrel,
             } => {
                 if mousestate.middle() || mousestate.right() {
-                    self.position[0] += xrel as i32;
-                    self.position[1] -= yrel as i32;
+                    self.position[0] += *xrel as i32;
+                    self.position[1] -= *yrel as i32;
                 }
             }
             Event::MouseWheel {
@@ -204,6 +206,12 @@ impl<'a> DrawingFile<'a> {
                     x, y, mouse_x, mouse_y, integer_x, integer_y
                 );
                 self.zoom += integer_y;
+                if self.zoom < -50 {
+                    self.zoom = -50;
+                }
+                if self.zoom > 150 {
+                    self.zoom = 150;
+                }
             }
             _ => {}
         }
@@ -221,4 +229,40 @@ mod tests {
         // let result = DrawingFile::default();
         // assert!(result.type_id() == (TypeId::of::<DrawingFile>()));
     }
+}
+
+/// .Function to draw window for file information
+pub fn draw_file_ui(ui: &mut dear_imgui_rs::Ui, file: &mut DrawingFile) {
+    let window = ui
+        .window(file.name.clone())
+        .size([100.0, 100.0], FirstUseEver)
+        .build(|| {
+            // TODO:
+            ui.menu_item("New (TODO)");
+            ui.menu_item("Open (TODO)");
+            ui.menu_item("Save (TODO)");
+            ui.menu_item("Export (TODO)");
+            ui.separator();
+
+            ui.text(format!(
+                "position: {},{}",
+                file.position[0], file.position[1]
+            ));
+            // ui.color_picker4("label", &mut file.color);
+            // ui.text(format!("path: {}", file.path));
+            ui.text(format!("zoom: {}", file.zoom));
+            ui.checkbox("preview chunk wireframe", &mut file.chunk_wireframe);
+            ui.separator();
+            ui.text("Layers");
+            for (index, layer) in file.layers.iter_mut().enumerate() {
+                let layer_selector = ui
+                    .selectable_config(format!("  Layer {}", index))
+                    .selected(layer.selected);
+
+                if layer_selector.build() {
+                    layer.selected = !layer.selected;
+                }
+            }
+            // ui.list_box_config("Layers").build(ui, || {})
+        });
 }

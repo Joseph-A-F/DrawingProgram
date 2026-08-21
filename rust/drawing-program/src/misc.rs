@@ -1,9 +1,9 @@
 pub struct IVector2 {
-    x: i32,
-    y: i32,
+    pub x: i32,
+    pub y: i32,
 }
 
 pub struct FVector2 {
-    x: f32,
-    y: f32,
+    pub x: f32,
+    pub y: f32,
 }

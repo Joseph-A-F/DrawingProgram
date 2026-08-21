@@ -1,5 +1,5 @@
-use crate::brush::Brush;
-use crate::canvas::DrawingFile;
+use crate::brush::{Brush, draw_brush_ui};
+use crate::canvas::{DrawingFile, draw_file_ui};
 pub(crate) use crate::window_config::*;
 use dear_imgui_rs::Condition::FirstUseEver;
 use dear_imgui_rs::Context;
@@ -104,15 +104,19 @@ impl<'a> DrawingProgram<'a> {
                         .ui_renderer_backend
                         .process_event(&mut self.imgui, &event_ll.unwrap());
                 }
+                let io = self.imgui.io();
                 // println!("{}", imgui_ate_event);
                 match event {
                     Event::Quit { .. } => {
                         self.running = false;
                     }
                     _ => {
-                        self.drawing_file.process_event(event);
-                        // if !imgui_ate_event {
-                        // };
+                        // check if the user is interacting with ui
+                        if !io.want_capture_mouse() {
+                            // that was easier then I thought..
+                            self.drawing_file.process_event(&event);
+                            self.brush.process_event(&event);
+                        };
                     }
                 }
             }
@@ -143,61 +147,6 @@ impl<'a> DrawingProgram<'a> {
         self.ui_renderer_backend.shutdown(&mut self.imgui);
         window_save(&self.window);
     }
-}
-
-fn draw_brush_ui(ui: &mut dear_imgui_rs::Ui, brush: &mut Brush) {
-    let window = ui
-        .window("Brush")
-        .size([100.0, 100.0], FirstUseEver)
-        .build(|| {
-            ui.color_picker4("Color: ", &mut brush.color);
-            ui.separator();
-            ui.checkbox("Eraser (Toggle B)", &mut brush.erase);
-            ui.group(|| {
-                ui.horizontal("brush_size", [0.5, 0.5], 0.0, || {
-                    ui.slider_f32("", &mut brush.brush_size, 0.0, 100.0);
-                    if ui.button("Reset Size") {
-                        brush.brush_size = brush.default_size;
-                    }
-                });
-            });
-        });
-}
-
-/// .Function to draw window for file information
-fn draw_file_ui(ui: &mut dear_imgui_rs::Ui, file: &mut DrawingFile) {
-    let window = ui
-        .window(file.name.clone())
-        .size([100.0, 100.0], FirstUseEver)
-        .build(|| {
-            // TODO:
-            ui.menu_item("New (TODO)");
-            ui.menu_item("Open (TODO)");
-            ui.menu_item("Save (TODO)");
-            ui.menu_item("Export (TODO)");
-            ui.separator();
-
-            ui.text(format!(
-                "position: {},{}",
-                file.position[0], file.position[1]
-            ));
-            // ui.color_picker4("label", &mut file.color);
-            // ui.text(format!("path: {}", file.path));
-            ui.text(format!("zoom: {}", file.zoom));
-            ui.checkbox("preview chunk wireframe", &mut file.chunk_wireframe);
-            ui.separator();
-            ui.text("Layers");
-            for (index, layer) in file.layers.iter_mut().enumerate() {
-                let layer_selector = ui
-                    .selectable_config(format!("  Layer {}", index))
-                    .selected(layer.selected);
-
-                if layer_selector.build() {
-                    layer.selected = !layer.selected;
-                }
-            }
-            // ui.list_box_config("Layers").build(ui, || {})
-        });
 }
 
 // Entry point to program

@@ -126,9 +126,14 @@ impl<'a> DrawingProgram<'a> {
             // CANVAS DRAW
             self.drawing_file.render(&mut self.sdl_canvas);
 
+            if self.brush.contact {
+                self.brush.render(&mut self.sdl_canvas);
+            }
+
             // UI DRAW
             self.ui_renderer_backend.new_frame(&mut self.imgui);
             let ui = self.imgui.frame();
+            ui.text(format!("FPS: "));
             // Define UI here
             draw_file_ui(ui, &mut self.drawing_file);
             draw_brush_ui(ui, &mut self.brush);

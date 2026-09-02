@@ -9,6 +9,8 @@ use sdl3::{
 
 use sdl3::{event::Event, keyboard::Keycode};
 
+use crate::misc::IVector2;
+
 ///
 /// # Drawing Canvas
 ///
@@ -18,7 +20,7 @@ use sdl3::{event::Event, keyboard::Keycode};
 /// TODO preview chunk wireframes
 
 pub struct Chunk<'a> {
-    pub position: [i32; 2],
+    pub position: IVector2,
     pub size: i32,
     texture: sdl3::render::Texture<'a>,
 }
@@ -38,7 +40,7 @@ impl<'a> Chunk<'a> {
         });
 
         Self {
-            position: [0, 0],
+            position: IVector2 { x: 0, y: 0 },
             size: 800,
             texture,
         }
@@ -55,8 +57,8 @@ impl<'a> Chunk<'a> {
             rect_size = 40.0;
         }
         let dest: Option<FRect> = Some(FRect::new(
-            (self.position[0] + position[0]) as f32,
-            (self.position[1] - position[1]) as f32,
+            (self.position.x + position[0]) as f32,
+            (self.position.y - position[1]) as f32,
             rect_size,
             rect_size,
         ));

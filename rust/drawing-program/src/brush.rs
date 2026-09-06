@@ -10,7 +10,7 @@ use sdl3::{
     video::{Window, WindowContext},
 };
 
-use crate::misc::FVector2;
+use crate::misc::{Color, FVector2};
 
 const BRUSH_SCALE_FACTOR: f32 = 10.0;
 
@@ -24,7 +24,7 @@ struct Point {
 ///  - Rendering the final texture of the brush stroke that gets sent to the layer
 ///
 pub struct Brush {
-    pub color: [f32; 4],
+    pub color: Color,
     pub contact: bool,
     pub brush_size: f32,
     pub stroke: Vec<Point>,
@@ -35,7 +35,12 @@ pub struct Brush {
 impl<'a> Brush {
     pub fn new() -> Brush {
         Self {
-            color: [0.0, 0.0, 0.0, 1.0],
+            color: Color {
+                r: 0.0,
+                g: 0.0,
+                b: 0.0,
+                a: 0.0,
+            },
             brush_size: 5.0,
             stroke: Vec::default(),
             erase: false,
@@ -63,12 +68,8 @@ impl<'a> Brush {
     /// Rendering overlay for drawing the preview of the canvas
     /// Won't need a texture. probably..
     pub fn render(&mut self, sdl_canvas: &mut Canvas<Window>) {
-        sdl_canvas.set_draw_color(sdl3::pixels::Color {
-            r: self.color[0] as u8,
-            g: self.color[1] as u8,
-            b: self.color[2] as u8,
-            a: self.color[3] as u8,
-        });
+        sdl_canvas.set_draw_color(self.color.to_sdl());
+        // TODO: I need a color struct...
         for point in self.stroke.iter() {
             let real_size = point.weight * self.brush_size;
             sdl_canvas.draw_rect(Rect::new(

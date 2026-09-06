@@ -1,17 +1,15 @@
+use std::time::Duration;
+
 use crate::brush::{Brush, draw_brush_ui};
 use crate::canvas::{DrawingFile, draw_file_ui};
-pub(crate) use crate::window_config::*;
-use dear_imgui_rs::Condition::FirstUseEver;
+use crate::window_config::*;
 use dear_imgui_rs::Context;
 use dear_imgui_sdl3::Sdl3RendererBackend;
 use sdl3::VideoSubsystem;
-use sdl3::keyboard::Scancode::Cancel;
 use sdl3::render::TextureCreator;
 use sdl3::sys::metadata::video;
 use sdl3::video::WindowContext;
 use sdl3::{event::Event, pixels::Color, video::Window};
-use std::io::Write;
-use std::{fs::File, io::Read, sync::Arc, time::Duration};
 
 pub mod brush;
 pub mod canvas;

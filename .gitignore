@@ -5,7 +5,9 @@ c-sharp/DrawingProgram/default_project
 c-sharp/DrawingProgram/DrawingProgram.File/obj
 rust/drawing-program/target-ra/debug/*
 c-sharp/DrawingProgram/default_project/layer1
+c-sharp/DrawingProgram/DrawingProgram/obj/*
 c-sharp/DrawingProgram/DrawingProgram.UI/obj/*
+c-sharp/DrawingProgram/DrawingProgram.UI.Test/obj/*
 
 rust/drawing-program/target/*
 rust/drawing-program/target-ra/*

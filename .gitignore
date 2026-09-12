@@ -1,17 +1,34 @@
-c-sharp/layer1
-c-sharp/DrawingProgram/.DS_Store
-c-sharp/DrawingProgram.File/obj
-c-sharp/DrawingProgram/default_project
-c-sharp/DrawingProgram/DrawingProgram.File/obj
-rust/drawing-program/target-ra/debug/*
-c-sharp/DrawingProgram/default_project/layer1
-c-sharp/DrawingProgram/DrawingProgram/obj/*
-c-sharp/DrawingProgram/DrawingProgram.UI/obj/*
-c-sharp/DrawingProgram/DrawingProgram.UI.Test/obj/*
+# dependencies (bun install)
+node_modules
 
-rust/drawing-program/target/*
-rust/drawing-program/target-ra/*
-rust/drawing-program/.DS_Store
-rust/.DS_Store
-rust/drawing-program/imgui.ini
-rust/drawing-program/.vscode/*
+# output
+out
+dist
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store

@@ -1,0 +1,67 @@
+body {
+    margin: 0px;
+}
+
+.dp-viewport::before {
+    background-color: rgb(9, 9, 9);
+    height: 0vw;
+    width: 100vh;
+    transition: cubic-bezier() 3s;
+}
+
+@keyframes open {
+    0% {
+        transform: scale(90%);
+        border-radius: 5px;
+        background-color: rgba(0, 0, 0, 0.993);
+        /* border-color: black; */
+        border: 10px solid black;
+    }
+
+
+    100% {
+        transform: scale(100%);
+        /* border-radius: 0px; */
+        background-color: rgba(125, 125, 125, 0);
+        /* border-color: rgba(0, 0, 0, 0); */
+        border-radius: 0px;
+        border: 0px solid rgba(0, 0, 0, 0);
+    }
+}
+
+.dp-viewport {
+    background-color: rgba(125, 125, 125, 0);
+    height: 100vh;
+    width: 100vw;
+    animation: open 0.3s ease-out;
+    border: 5px solid black 0vw;
+    /* transition: 1s ease-in-out; */
+    position: absolute;
+    overflow: scroll;
+}
+
+.dp-layer {
+    position: relative;
+    margin: 800px;
+}
+
+.dp-chunk {
+    width: 800px;
+    height: 800px;
+    position: absolute;
+    border: 1px solid black;
+
+    left: calc((var(--chunk-x) - var(--min-x) * 1px));
+    top: calc((var(--chunk-y) - var(--min-y) * 1px));
+}
+
+.dp-brush-preview {
+    z-index: 1;
+    /* width: 100vw; */
+    /* height: 100vh; */
+
+    position: absolute;
+    top: 0px;
+    bottom: 0px;
+    pointer-events: none;
+}

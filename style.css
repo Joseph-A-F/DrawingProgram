@@ -56,12 +56,13 @@ body {
 }
 
 .dp-brush-preview {
-    z-index: 1;
-    /* width: 100vw; */
-    /* height: 100vh; */
+    /* z-index: 1; */
+    width: 100vw;
+    height: 100vh;
 
     position: absolute;
     top: 0px;
     bottom: 0px;
+    
     pointer-events: none;
 }

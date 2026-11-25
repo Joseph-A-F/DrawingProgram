@@ -1,0 +1,112 @@
+version=2.3
+
+# This file caches language service data to improve the performance of C# Dev Kit.
+# It is not intended for manual editing. It can safely be deleted and will be
+# regenerated automatically. For more information, see https://aka.ms/lscache
+#
+# To control where cache files are stored, use the following VS Code setting:
+#   "dotnet.projectsystem.cacheInProjectFolder": true
+
+[project]
+project=DrawingProgram.UI.csproj
+language=C#
+primary
+lastDtbSucceeded
+
+[properties]
+AssemblyName=DrawingProgram.UI
+BaseIntermediateOutputPath=obj/
+BaseOutputPath=bin/
+DebugSymbols=true
+EnableHotReloadInRuntimeConfigDevFile=true
+HotReloadBrowserToolsEnabled=false
+IntermediateOutputPath=obj/Debug/net10.0/
+MaxSupportedLangVersion=14.0
+Optimize=false
+OutputType=Library
+ProjectAssetsFile=<PATH>obj/project.assets.json
+RootNamespace=DrawingProgram.UI
+TargetFramework=net10.0
+TargetFrameworkIdentifier=.NETCoreApp
+TargetFrameworkVersion=v10.0
+TargetPath=<PATH>bin/Debug/net10.0/DrawingProgram.UI.dll
+TargetRefPath=<PATH>obj/Debug/net10.0/ref/DrawingProgram.UI.dll
+TemporaryDependencyNodeTargetIdentifier=net10.0
+
+[commandLineArguments]
+/noconfig
+/unsafe-
+/checked-
+/nowarn:1701,1702,1701,1702,8002
+/fullpaths
+/nostdlib+
+/errorreport:prompt
+/warn:10
+/define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
+/highentropyva+
+/nullable:enable
+/features:"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated"
+/debug+
+/debug:portable
+/filealign:512
+/optimize-
+/out:obj/Debug/net10.0/DrawingProgram.UI.dll
+/refout:obj/Debug/net10.0/refint/DrawingProgram.UI.dll
+/target:library
+/warnaserror-
+/utf8output
+/deterministic+
+/langversion:14.0
+/warnaserror+:NU1605,SYSLIB0011
+
+[sourceFiles]
+obj/Debug/net10.0/
+ .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+ DrawingProgram.UI.AssemblyInfo.cs
+ DrawingProgram.UI.GlobalUsings.g.cs
+Clock.cs
+Content.cs
+Context.cs
+Element.cs
+FPSTicker.cs
+Label.cs
+Margin.cs
+Padding.cs
+RecycledList.cs
+RecycledList_AI.cs
+RoundedRectangle.cs
+UIAlign.cs
+UILiveReloadHandler.cs
+UIMargin.cs
+UIOrientation.cs
+View.cs
+
+[frameworkPacks]
+Microsoft.NETCore.App.Ref
+
+[metadataReferences]
+<NUGET>/
+ sdl3-cs.native.image/3.5.0/lib/net10.0/SDL3-CS.Native.Image.dll
+ sdl3-cs.native.mixer/3.2.0/lib/net10.0/SDL3-CS.Native.Mixer.dll
+ sdl3-cs.native.shadercross/3.0.0/lib/net10.0/SDL3-CS.Native.Shadercross.dll
+ sdl3-cs.native.ttf/3.3.0/lib/net10.0/SDL3-CS.Native.TTF.dll
+ sdl3-cs.native/3.4.2/lib/net10.0/SDL3-CS.Native.dll
+ sdl3-cs/3.5.0-preview.20260213-150035/lib/net10.0/SDL3-CS.dll
+
+[analyzerReferences]
+<NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/
+ Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
+ Microsoft.CodeAnalysis.NetAnalyzers.dll
+
+[sdkAnalyzerConfigPolicy]
+Microsoft.NET.Sdk/analyzers
+
+[analyzerConfigFiles]
+obj/Debug/net10.0/DrawingProgram.UI.GeneratedMSBuildEditorConfig.editorconfig
+
+[projectReferences]
+
+[capabilities]
+NativeAOT
+Pack
+SupportsHotReload

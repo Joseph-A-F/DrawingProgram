@@ -31,7 +31,6 @@ public class Chunk
         SDL.SetRenderTarget(renderer, nint.Zero);
     }
 
-    // New static method to load a chunk from a PNG file
     public static Chunk Load(nint renderer, string path)
     {
         if (renderer == nint.Zero)
@@ -87,7 +86,6 @@ public class Chunk
         nint old_target = SDL.GetRenderTarget(renderer);
         SDL.SetRenderTarget(renderer, texture_ptr);
 
-        // SDL_RenderReadPixels in SDL3 returns an SDL_Surface pointer
         nint surface = SDL.RenderReadPixels(renderer, new SDL.Rect
         {
             X = 0,

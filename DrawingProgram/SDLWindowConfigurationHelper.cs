@@ -24,7 +24,7 @@ public static class SDLWindowConfigurationHelper
         {
             SDL.LogError(SDL.LogCategory.System, "SDL could not initialize! SDL_Error: {0}");
         }
-
+        SDL3.TTF.Init();
         if (File.Exists(WINDOW_CONFIGURATION_PATH))
         {
             try

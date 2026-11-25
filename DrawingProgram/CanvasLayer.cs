@@ -27,6 +27,7 @@ class CanvasLayer
 
     }
 
+
     public Vector2 WindowToCanvasPosition(Vector2 position_from_window)
     {
         float scale = (float)CameraScale();

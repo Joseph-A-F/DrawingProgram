@@ -394,6 +394,7 @@ public class Element : IEnumerable<Element>
             // if has children, call HandleEvent on children, return
         if (sdl_event.Type == (uint)SDL.EventType.MouseButtonDown)
         {
+            Console.WriteLine("hola");
             if (margin.actual_rect.Contains(mouse_x, mouse_y) && padding.solid)
             {
                 if (ClickAction != null)

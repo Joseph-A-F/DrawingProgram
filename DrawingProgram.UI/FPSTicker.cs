@@ -3,10 +3,9 @@ using SDL3;
 
 namespace DrawingProgram.UI;
 
+
 public class FPSTicker : Label
 {
-
-
     private ulong last_update_tick;
 
     private int frames_since_last_update;

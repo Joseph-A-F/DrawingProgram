@@ -4,6 +4,9 @@ using SDL3;
 
 namespace DrawingProgram;
 
+//TODO: Make the project file and global canvas state and logic a seperate class that this class is a member of 
+// DrawingProgram -> ProjectFile has CanvasLayer[] as a member
+// DrawingProgram's projectfile would be named file
 class CanvasLayer
 {
     struct ChunkHistory
@@ -60,7 +63,6 @@ class CanvasLayer
 
     public void FrameMove(float x, float y)
     {
-        // Apply Motion
         System.Console.WriteLine("frame move" + x + " " + y);
         float x1 = (float)(CameraScale() * x);
         float y1 = (float)(CameraScale() * y);
@@ -97,6 +99,7 @@ class CanvasLayer
         show_grid = true;
     }
 
+    //TODO: I don't like this here 
     private void InitializeEraserBlendMode()
     {
         if (eraser_blend_mode_initialized) return;
@@ -141,18 +144,18 @@ class CanvasLayer
         List<ChunkHistory> old_chunks = new List<ChunkHistory>();
 
 
-        for (float cx = min_chunk_x; cx <= max_chunk_x; cx += Chunk.CHUNK_SIZE)
+        for (float chunk_x = min_chunk_x; chunk_x <= max_chunk_x; chunk_x += Chunk.CHUNK_SIZE)
         {
-            for (float cy = min_chunk_y; cy <= max_chunk_y; cy += Chunk.CHUNK_SIZE)
+            for (float chunk_y = min_chunk_y; chunk_y <= max_chunk_y; chunk_y += Chunk.CHUNK_SIZE)
             {
-                var chunk_pos = new Vector2(cx, cy);
+                var chunk_pos = new Vector2(chunk_x, chunk_y);
 
                 if (!chunks.ContainsKey(chunk_pos))
                 {
                     chunks[chunk_pos] = new Chunk(renderer);
                 }
                 if (erase)
-                {
+                { 
                     SDL.SetTextureBlendMode(stroke_texture, eraser_blend_mode);
                 }
                 else
@@ -171,8 +174,8 @@ class CanvasLayer
                                    stroke_texture,
                                    scale,
                                    canvas_min,
-                                   cx,
-                                   cy,
+                                   chunk_x,
+                                   chunk_y,
                                    stroke_texture_position,
                                    stroke_texture_dimensions,
                                    erase);
@@ -191,9 +194,6 @@ class CanvasLayer
         throw new NotImplementedException();
     }
 
-    /**
-    Renders a grid like overlay showing the chunk grid of chunks in gray, and initialized chunks outlined in black or white
-    */
     public void RenderChunkGrid(nint renderer)
     {
 

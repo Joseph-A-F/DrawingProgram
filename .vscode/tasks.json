@@ -20,6 +20,12 @@
       "type": "shell",
       "command": "dotnet run --project DrawingProgram",
       "problemMatcher": []
+    },
+    {
+      "label": "watch ui-test",
+      "type": "shell",
+      "command": "dotnet watch --project DrawingProgram.UI.Test",
+      "problemMatcher": []
     }
   ],
 }

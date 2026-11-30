@@ -55,12 +55,14 @@ public class Margin
 
         // if (this.isEmpty()) return;
         // System.Console.WriteLine($"updating with {margins.Count()} influences");
-        RectangleF diff = new RectangleF();
-        diff.X = (shape_rect.X - actual_rect.X) / 100;
-        diff.Y = (shape_rect.Y - actual_rect.Y) / 100;
+        RectangleF diff = new RectangleF
+        {
+            X = (shape_rect.X - actual_rect.X) / 100,
+            Y = (shape_rect.Y - actual_rect.Y) / 100,
 
-        diff.Width = (shape_rect.Width - actual_rect.Width) / 60;
-        diff.Height = (shape_rect.Height - actual_rect.Height) / 60;
+            Width = (shape_rect.Width - actual_rect.Width) / 60,
+            Height = (shape_rect.Height - actual_rect.Height) / 60
+        };
         // System.Console.WriteLine(diff);
         // if (diff.X > 0) velocity.X += 2;
         // if (diff.X < 0) velocity.X += -2;
@@ -77,8 +79,8 @@ public class Margin
             // actual_rect.Width -= repulsion.Y / 6;
             // actual_rect.Height -= repulsion.X / 6;
         }
-        // if (actual_rect.X < 0) velocity.X *= 4;
-        // if (actual_rect.Y < 0) velocity.Y *= 4;
+        if (actual_rect.X < 0) actual_rect.X = 0;
+        if (actual_rect.Y < 0) actual_rect.Y = 0;
 
         // velocity.X += acceleration.X;
         // velocity.Y += acceleration.Y;
@@ -134,8 +136,8 @@ public class Margin
 /**
 Things to do:
 
-TODO Two rects content and margins 
-TODO Physics parameters 
+DONE Two rects content and margins 
+DONE Physics parameters 
 
 TODO Rebuilding Tree Signal 
 

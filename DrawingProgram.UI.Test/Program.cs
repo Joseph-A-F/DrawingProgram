@@ -73,6 +73,7 @@ public class UITest
             // .SetSpace(UISpace.Fill)
             .Child(new Element(context).SetOrientation(UIOrientation.Horizontal)
                     .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
+                        .Child(new Clock(context))
                         .Child(new FPSTicker(context))
                         .Child(new Label(context).SetText("Project Name"))
                         .SetSpace(UISpace.Fill)
@@ -80,6 +81,8 @@ public class UITest
                     .Child(new Element(context).SetOrientation(UIOrientation.Vertical)
                         .Child(new Label(context).SetText("Brush").SetClickAction(() => { Console.WriteLine("Brush Clicked!"); }))
                         .Child(new Label(context).SetText("Eraser").SetClickAction(() => { Console.WriteLine("Eraser Clicked!"); }))
+                        .Child(new Label(context).SetText("Fill").SetClickAction(() => { Console.WriteLine("Fill Clicked!"); }))
+                        .Child(new Label(context).SetText("Fill").SetClickAction(() => { Console.WriteLine("Fill Clicked!"); }))
                         .Child(new Label(context).SetText("Fill").SetClickAction(() => { Console.WriteLine("Fill Clicked!"); }))
                         .SetSpace(UISpace.Fill)
                         .SetAlign(UIAlign.Right))
@@ -148,10 +151,11 @@ public class UITest
     private void Loop(nint renderer)
     {
 
-        // this.ui_tree = BuildUI(); // Rebuilding UI in loop to preview the layout in dotnet watch. 
+        // this.ui_tree = BuildUI(); 
+        
         while (SDL.PollEvent(out var sdl_event))
         {
-
+            System.Console.WriteLine("fmsdfkds");
             uint type = sdl_event.Type;
             if (type == (uint)SDL.EventType.Quit)
             {

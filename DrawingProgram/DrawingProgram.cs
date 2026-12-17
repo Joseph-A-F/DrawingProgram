@@ -5,6 +5,15 @@ using SDL3;
 
 namespace DrawingProgram;
 
+/*
+Potential name ideas?: 
+
+- LighthouseDraw
+- LightDraw
+- LightPen
+- GelPen
+
+*/
 
 class DrawingProgram
 {
@@ -16,6 +25,19 @@ class DrawingProgram
     private CanvasLayer canvas;
     private Pen pen;
 
+    public DrawingProgram()
+    {
+        /** TODO: program arguments
+        
+        loading user config 
+        
+        loading cache 
+
+        loading files here 
+
+        */
+
+    }
 
     public void Start()
     {

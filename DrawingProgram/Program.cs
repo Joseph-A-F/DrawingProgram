@@ -5,7 +5,6 @@ class Program
     public static void Main(string[] args)
     {
          
-        new DrawingProgram.DrawingProgram(
-        ).Start();
+        new DrawingProgram.DrawingProgram().Start();
     }
 }

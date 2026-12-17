@@ -11,7 +11,6 @@ public class Element : IEnumerable<Element>
 {
     public Context context;
     private Element parent;
-
     public Layout padding;
     public Margin margin;
     public Content content;
@@ -305,13 +304,13 @@ public class Element : IEnumerable<Element>
         return this;
     }
 
-    public Element SetAlign(UIAlign center)
+    public virtual Element SetAlign(UIAlign center)
     {
         this.padding.SetAlign(center);
         return this;
     }
 
-    public Element SetOrientation(UIOrientation horizontal)
+    public virtual Element SetOrientation(UIOrientation horizontal)
     {
         this.padding.SetOrientation(horizontal);
         return this;
@@ -322,7 +321,7 @@ public class Element : IEnumerable<Element>
         return parent;
     }
 
-    public Element SpawnAtCenter()
+    public virtual Element SpawnAtCenter()
     {
         SDL.GetWindowSize(context.window, out var width, out var height);
         this.margin.actual_rect.X = width / 2;
@@ -334,7 +333,7 @@ public class Element : IEnumerable<Element>
         return this;
     }
 
-    public Element SpawnBelow()
+    public virtual Element SpawnBelow()
     {
         var random = new Random();
         // this.margin.AddVelocity(0, 1000);
@@ -348,7 +347,7 @@ public class Element : IEnumerable<Element>
         return this;
     }
 
-    public Element SetSpace(UISpace space)
+    public virtual Element SetSpace(UISpace space)
     {
         this.padding.SetSpace(space);
         return this;
@@ -375,7 +374,7 @@ public class Element : IEnumerable<Element>
     /*
 
     */
-    public void HandleEvent(SDL.Event sdl_event)
+    public virtual void HandleEvent(SDL.Event sdl_event)
     {
         // if event isnot mouse related, return 
         if (sdl_event.Type != (uint)SDL.EventType.MouseMotion && 
@@ -413,7 +412,7 @@ public class Element : IEnumerable<Element>
 
     }
 
-    public Element SetClickAction(Action value)
+    public virtual Element SetClickAction(Action value)
     {
         this.ClickAction = value;
         return this;

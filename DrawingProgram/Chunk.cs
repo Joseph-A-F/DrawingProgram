@@ -12,6 +12,7 @@ public class Chunk
     public nint texture_ptr;
     public const int CHUNK_SIZE = 800;
 
+    // TODO: Make PixelFormat ProjectFile dependent
     const SDL.PixelFormat rGBA8888 = SDL.PixelFormat.RGBA8888;
     public Chunk(nint renderer)
     {
